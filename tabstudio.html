@@ -413,15 +413,46 @@
       color: var(--text-muted);
     }
 
-    /* --- alphaTab Viewport (always light paper for notation legibility) --- */
+    /* --- alphaTab Viewport (always light paper for notation legibility & resizable) --- */
     .score-viewport-shell {
       position: relative;
       isolation: isolate;
-      max-height: 310px;
+      height: 310px;
+      min-height: 160px;
+      max-height: 82vh;
+      resize: vertical;
       overflow: auto;
       background: #ffffff;
       color: #0f172a;
       padding: 10px 18px 14px 26px;
+    }
+
+    .score-resize-handle {
+      height: 12px;
+      background: var(--card-header);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: ns-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .score-resize-handle::after {
+      content: '';
+      width: 44px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: background 0.15s ease, width 0.15s ease;
+    }
+
+    .score-resize-handle:hover::after,
+    .score-resize-handle.dragging::after {
+      background: var(--accent);
+      width: 64px;
     }
 
     .alphatab-viewport {
@@ -439,9 +470,99 @@
       width: 3px;
     }
 
+    .at-selection {
+      background: rgba(245, 158, 11, 0.26) !important;
+      border-inline: 2.5px solid #d97706 !important;
+      box-sizing: border-box;
+    }
+
+    .loop-bar-overlay {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(245, 158, 11, 0.18);
+      border-top: 2px solid #f59e0b;
+      border-bottom: 2px solid #f59e0b;
+      border-left: 3px solid #d97706;
+      border-right: 3px solid #d97706;
+      border-radius: 3px;
+      z-index: 4;
+      box-sizing: border-box;
+    }
+
+    .loop-bar-overlay-tag {
+      position: absolute;
+      top: -18px;
+      left: 0;
+      background: #d97706;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px 4px 0 0;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+
     .at-highlight * {
       fill: #e11d48;
       stroke: #e11d48;
+    }
+
+    .transport-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: var(--card-header);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .loop-controls-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .loop-controls-box.loop-active {
+      border-color: #d97706;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .loop-bar-input {
+      width: 52px;
+      min-height: 28px;
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .loop-range-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.16);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .loop-range-badge.active {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
     }
 
     /* --- Real-Time Projection Stage --- */
@@ -584,6 +705,17 @@
       width: 100%;
       overflow-x: auto;
       background: var(--card-bg);
+      padding: 10px 0 6px 0;
+    }
+
+    .canvas-wrap.is-guitar {
+      min-height: 348px;
+      padding: 16px 0 12px 0;
+    }
+
+    .canvas-wrap.is-ukulele {
+      min-height: 274px;
+      padding: 14px 0 10px 0;
     }
 
     .canvas-wrap canvas {
@@ -635,33 +767,15 @@
           <div class="toolbar-group">
             <label for="scoreDemoSelect" class="control-label">Score:</label>
             <select id="scoreDemoSelect">
-              <option value="bluesBendDemo">Demo: Blues Riff &amp; Bends (Guitar + Bass)</option>
-              <option value="songsterrPickupDemo">Demo: Pickup Bar &amp; Triplets (Songsterr JSON)</option>
-              <option value="wideRangeArpeggioDemo">Demo: Wide-Range Arpeggio &amp; Chords</option>
+              <optgroup label="Built-in Demos">
+                <option value="bluesBendDemo">Demo: Blues Riff &amp; Bends (Guitar + Bass)</option>
+                <option value="songsterrPickupDemo">Demo: Pickup Bar &amp; Triplets (Songsterr JSON)</option>
+                <option value="wideRangeArpeggioDemo">Demo: Wide-Range Arpeggio &amp; Chords</option>
+              </optgroup>
             </select>
             <button type="button" id="scoreLoadDemoBtn">Reload</button>
-            <label for="scoreFileInput" class="file-btn-label btn-primary">📂 Open File</label>
-            <input type="file" id="scoreFileInput" class="visually-hidden" accept=".gp,.gp3,.gp4,.gp5,.gpx,.gp8,.musicxml,.mxl,.xml,.atex,.tex,.json" />
-          </div>
-        </div>
-
-        <div class="toolbar-row">
-          <div class="toolbar-group">
-            <button type="button" id="scorePlayPauseBtn" class="btn-primary" aria-pressed="false">▶ Play</button>
-            <button type="button" id="scoreStopBtn">⏹ Stop</button>
-            <button type="button" id="scorePrevBeatBtn" title="Step to previous note (ArrowLeft)">⏮ Prev (←)</button>
-            <button type="button" id="scoreNextBeatBtn" title="Step to next note (ArrowRight)">⏭ Next (→)</button>
-            <span id="scoreBeatCounter" class="beat-counter">Beat 0 / 0</span>
-          </div>
-          <div class="toolbar-group">
-            <label for="scoreSpeedSelect" class="control-label">Speed:</label>
-            <select id="scoreSpeedSelect">
-              <option value="0.5">0.5×</option>
-              <option value="0.75">0.75×</option>
-              <option value="1" selected>1.0×</option>
-              <option value="1.25">1.25×</option>
-            </select>
-            <button type="button" id="scoreLoopBtn" class="btn-toggle" aria-pressed="false">🔁 Loop</button>
+            <button type="button" id="scoreOpenFileBtn" class="btn-primary">📂 Open File</button>
+            <input type="file" id="scoreFileInput" hidden accept=".gp,.gp3,.gp4,.gp5,.gpx,.gp8,.musicxml,.mxl,.xml,.atex,.tex,.json" />
           </div>
         </div>
 
@@ -679,20 +793,51 @@
               <label for="scoreSoundFontInput" class="control-label">SoundFont (.sf2):</label>
               <input type="url" id="scoreSoundFontInput" class="sf-input" value="https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/soundfont/sonivox.sf2" />
               <button type="button" id="scoreLoadSoundFontBtn">Load URL</button>
-              <label for="scoreSoundFontFile" class="file-btn-label">Local .sf2</label>
-              <input type="file" id="scoreSoundFontFile" class="visually-hidden" accept=".sf2,.sf3" />
+              <button type="button" id="scoreOpenSfBtn">Local .sf2</button>
+              <input type="file" id="scoreSoundFontFile" hidden accept=".sf2,.sf3" />
             </div>
             <label for="scoreSourceEditor" class="visually-hidden">alphaTex or Songsterr JSON Source</label>
             <textarea id="scoreSourceEditor" class="source-textarea" rows="5" spellcheck="false" placeholder="Paste alphaTex (.atex) or Songsterr Track JSON here..."></textarea>
             <div class="toolbar-group">
               <button type="button" id="scoreLoadEditorBtn" class="btn-primary">Compile &amp; Load Source</button>
-              <span class="editor-hint">Tip: Use <code>←</code> / <code>→</code> keys to step note-by-note with audio preview, or click any note on the score to seek.</span>
+              <span class="editor-hint">Tip: Use <code>←</code> / <code>→</code> keys to step note-by-note with audio preview, or click/drag on the score to seek or loop bars.</span>
             </div>
           </div>
         </details>
 
-        <div class="score-viewport-shell">
+        <div id="scoreViewportShell" class="score-viewport-shell">
           <div id="alphaTabViewport" class="alphatab-viewport"></div>
+        </div>
+        <div id="scoreResizeHandle" class="score-resize-handle" role="separator" aria-orientation="horizontal" aria-label="Drag to resize sheet music height" title="Drag up/down to resize sheet music (double-click to reset)"></div>
+
+        <!-- TRANSPORT & LOOP BAR (Directly below sheet music, adjacent to instrument viewers) -->
+        <div class="transport-footer-bar">
+          <div class="toolbar-group">
+            <button type="button" id="scorePlayPauseBtn" class="btn-primary" aria-pressed="false">▶ Play</button>
+            <button type="button" id="scoreStopBtn">⏹ Stop</button>
+            <button type="button" id="scorePrevBeatBtn" title="Step to previous note (ArrowLeft)">⏮ Prev (←)</button>
+            <button type="button" id="scoreNextBeatBtn" title="Step to next note (ArrowRight)">⏭ Next (→)</button>
+            <span id="scoreBeatCounter" class="beat-counter">Beat 0 / 0</span>
+          </div>
+          <div class="toolbar-group">
+            <label for="scoreSpeedSelect" class="control-label">Speed:</label>
+            <select id="scoreSpeedSelect">
+              <option value="0.5">0.5×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.25">1.25×</option>
+            </select>
+            <div id="loopControlsBox" class="loop-controls-box" title="Toggle loop or select specific bars (you can also drag directly on the sheet music)">
+              <button type="button" id="scoreLoopBtn" class="btn-toggle" aria-pressed="false">🔁 Loop</button>
+              <label for="loopStartBar" class="control-label">Bars</label>
+              <input type="number" id="loopStartBar" class="loop-bar-input" min="1" value="1" aria-label="Loop start bar" />
+              <span style="font-size:12px;color:var(--text-muted);">–</span>
+              <input type="number" id="loopEndBar" class="loop-bar-input" min="1" value="1" aria-label="Loop end bar" />
+              <button type="button" id="loopApplyBarsBtn" style="min-height:28px;padding:3px 8px;">Set</button>
+              <button type="button" id="loopClearBarsBtn" style="min-height:28px;padding:3px 8px;" title="Clear bar selection loop">Clear</button>
+              <span id="loopRangeBadge" class="loop-range-badge">Loop: OFF</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -723,18 +868,27 @@
         </div>
 
         <div class="projection-slots">
-          <!-- TARGET INSTRUMENT 1 (Default: Upgraded 61-Key Horizontal Piano C2–C7) -->
+          <!-- TARGET INSTRUMENT 1 (Default: Guitar Standard EADGBE) -->
           <div class="inst-slot" id="slot1Card">
             <div class="inst-slot-header">
               <div class="slot-badge">
                 <span class="slot-num">1</span>
-                <span id="slot1Title">Piano Keyboard (61-Key C2–C7)</span>
+                <span id="slot1Title">Guitar — Standard EADGBE</span>
               </div>
               <div class="toolbar-group">
                 <label for="slot1Inst" class="visually-hidden">Target Instrument 1</label>
                 <select id="slot1Inst"></select>
                 <label for="slot1Tuning" class="visually-hidden">Target Instrument 1 Tuning</label>
                 <select id="slot1Tuning"></select>
+                <label for="slot1Octave" class="visually-hidden">Target Instrument 1 Octave Shift</label>
+                <select id="slot1Octave" title="Per-instrument octave transpose override">
+                  <option value="auto" selected>Oct: Auto</option>
+                  <option value="-2">Oct: -2</option>
+                  <option value="-1">Oct: -1</option>
+                  <option value="0">Oct: 0</option>
+                  <option value="1">Oct: +1</option>
+                  <option value="2">Oct: +2</option>
+                </select>
                 <label id="slot1ValvedWrap" class="valved-toggle" style="display:none;">
                   <input type="checkbox" id="slot1Valved" /> Half-Valved
                 </label>
@@ -746,18 +900,27 @@
             </div>
           </div>
 
-          <!-- TARGET INSTRUMENT 2 (Default: 10-Hole Diatonic Harmonica C Richter) -->
+          <!-- TARGET INSTRUMENT 2 (Default: Piano Keyboard 61-Key C2–C7 / 88-Key A0–C8) -->
           <div class="inst-slot" id="slot2Card">
             <div class="inst-slot-header">
               <div class="slot-badge">
                 <span class="slot-num">2</span>
-                <span id="slot2Title">Richter Harmonica — C</span>
+                <span id="slot2Title">Piano Keyboard (61-Key C2–C7)</span>
               </div>
               <div class="toolbar-group">
                 <label for="slot2Inst" class="visually-hidden">Target Instrument 2</label>
                 <select id="slot2Inst"></select>
                 <label for="slot2Tuning" class="visually-hidden">Target Instrument 2 Tuning</label>
                 <select id="slot2Tuning"></select>
+                <label for="slot2Octave" class="visually-hidden">Target Instrument 2 Octave Shift</label>
+                <select id="slot2Octave" title="Per-instrument octave transpose override">
+                  <option value="auto" selected>Oct: Auto</option>
+                  <option value="-2">Oct: -2</option>
+                  <option value="-1">Oct: -1</option>
+                  <option value="0">Oct: 0</option>
+                  <option value="1">Oct: +1</option>
+                  <option value="2">Oct: +2</option>
+                </select>
                 <label id="slot2ValvedWrap" class="valved-toggle" style="display:none;">
                   <input type="checkbox" id="slot2Valved" /> Half-Valved
                 </label>
@@ -782,10 +945,10 @@
   <script src="scripts/tone.js"></script>
   <script src="scripts/tuning_definitions.js"></script>
   <script src="scripts/tuning_engine.js"></script>
-  <script src="scripts/instrument_mapper.js"></script>
-  <script src="scripts/songsterr_compiler.js"></script>
-  <script src="scripts/alphatab_player.js"></script>
-  <script src="scripts/tabstudio_visualizer.js"></script>
+  <script src="scripts/instrument_mapper.js?v=2"></script>
+  <script src="scripts/songsterr_compiler.js?v=2"></script>
+  <script src="scripts/alphatab_player.js?v=2"></script>
+  <script src="scripts/tabstudio_visualizer.js?v=2"></script>
 
   <script>
   (function() {
@@ -803,12 +966,16 @@
       showSecondInstrument: true,
       outOfRangeStrategy: 'octave-fold',
       polyphonyPriority: 'top-note',
+      isLooping: false,
+      loopRange: { hasRange: false, startBar: null, endBar: null },
+      uploadedFiles: new Map(), // 'file:<id>' -> File
+      customSourceCounter: 0,
       player: null,
       lastBeatEvent: null,
       trackMidiPitches: [],
       slots: {
-        1: { type: 'piano61', tuning: 'piano61', valved: false, profile: null, mapper: null, offset: 0, mapped: null, hitBoxes: [] },
-        2: { type: 'diatonicrichter', tuning: 'c', valved: false, profile: null, mapper: null, offset: 0, mapped: null, hitBoxes: [] }
+        1: { type: 'guitar', tuning: 'standard', valved: false, octaveOverride: 'auto', profile: null, mapper: null, offset: 0, mapped: null, hitBoxes: [] },
+        2: { type: 'piano61', tuning: 'piano61', valved: false, octaveOverride: 'auto', profile: null, mapper: null, offset: 0, mapped: null, hitBoxes: [] }
       }
     };
 
@@ -922,9 +1089,15 @@
       } else {
         slot.mapper.reset();
       }
-      slot.offset = OmniTuneMapper.computeOptimalTrackTranspose(STATE.trackMidiPitches, slot.profile);
+      const autoOffset = OmniTuneMapper.computeOptimalTrackTranspose(STATE.trackMidiPitches, slot.profile);
+      slot.offset = (slot.octaveOverride !== 'auto')
+        ? parseInt(slot.octaveOverride, 10) * 12
+        : autoOffset;
+      const effectiveStrategy = (slot.octaveOverride !== 'auto' && STATE.outOfRangeStrategy !== 'clamp-warn')
+        ? 'global-transpose'
+        : STATE.outOfRangeStrategy;
       slot.mapper.setOptions({
-        outOfRangeStrategy: STATE.outOfRangeStrategy,
+        outOfRangeStrategy: effectiveStrategy,
         polyphonyPriority: STATE.polyphonyPriority,
         globalTransposeSemitones: slot.offset
       });
@@ -956,9 +1129,12 @@
       if (slotNum === 2 && !STATE.showSecondInstrument) return;
 
       const beat = STATE.lastBeatEvent ? STATE.lastBeatEvent.beat : null;
+      const effectiveStrategy = (slot.octaveOverride !== 'auto' && STATE.outOfRangeStrategy !== 'clamp-warn')
+        ? 'global-transpose'
+        : STATE.outOfRangeStrategy;
       slot.mapped = beat
         ? slot.mapper.mapBeat(beat, slot.profile, {
-            outOfRangeStrategy: STATE.outOfRangeStrategy,
+            outOfRangeStrategy: effectiveStrategy,
             polyphonyPriority: STATE.polyphonyPriority,
             globalTransposeSemitones: slot.offset
           })
@@ -966,6 +1142,10 @@
 
       // Render canvas
       const canvas = document.getElementById(`slot${slotNum}Canvas`);
+      if (canvas && canvas.parentElement) {
+        canvas.parentElement.classList.toggle('is-guitar', slot.type === 'guitar');
+        canvas.parentElement.classList.toggle('is-ukulele', slot.type === 'ukulele');
+      }
       slot.hitBoxes = TabStudioVisualizer.renderInstrument(canvas, slot, slot.mapped, {
         isLight: STATE.theme === 'light',
         accidentalMode: STATE.accidentalMode,
@@ -976,8 +1156,10 @@
       const strip = document.getElementById(`slot${slotNum}Status`);
       if (!strip) return;
 
-      const offsetPill = STATE.outOfRangeStrategy === 'global-transpose'
-        ? `<span class="proj-offset-pill">Track Offset: ${slot.offset > 0 ? '+' : ''}${slot.offset}st</span>`
+      const showOffsetPill = (STATE.outOfRangeStrategy === 'global-transpose' || slot.octaveOverride !== 'auto');
+      const offsetLabel = slot.octaveOverride !== 'auto' ? 'Octave Override' : 'Track Offset';
+      const offsetPill = showOffsetPill
+        ? `<span class="proj-offset-pill">${offsetLabel}: ${slot.offset > 0 ? '+' : ''}${slot.offset}st</span>`
         : '';
 
       if (!slot.mapped || slot.mapped.isRest) {
@@ -1056,6 +1238,137 @@
       el.textContent = `Beat ${ev.beatIndex + 1} / ${ev.totalBeats}${barPart}`;
     }
 
+    function renderLoopOverlay() {
+      const vp = document.getElementById('alphaTabViewport');
+      if (!vp) return;
+      vp.querySelectorAll('.loop-bar-overlay').forEach(el => el.remove());
+
+      const hasRange = Boolean(STATE.loopRange && STATE.loopRange.hasRange);
+      if (!hasRange && !STATE.isLooping) return;
+
+      const api = STATE.player && STATE.player.api;
+      const lookup = api && api.boundsLookup;
+      if (!lookup || !Array.isArray(lookup.staffSystems)) return;
+
+      const totalBars = STATE.player.getBarCount();
+      const sIdx = hasRange ? (STATE.loopRange.startBar - 1) : 0;
+      const eIdx = hasRange ? (STATE.loopRange.endBar - 1) : Math.max(0, totalBars - 1);
+
+      let labeledFirst = false;
+      for (const sys of lookup.staffSystems) {
+        if (!sys || !Array.isArray(sys.bars)) continue;
+        // Group contiguous looped bars within each staff system into one clean amber band
+        let bandMinX = Infinity, bandMaxX = -Infinity, bandY = Infinity, bandBottom = -Infinity;
+        for (const barBounds of sys.bars) {
+          const idx = barBounds.index;
+          if (idx >= sIdx && idx <= eIdx) {
+            const vb = barBounds.visualBounds || barBounds.realBounds;
+            if (!vb) continue;
+            bandMinX = Math.min(bandMinX, vb.x);
+            bandMaxX = Math.max(bandMaxX, vb.x + vb.w);
+            bandY = Math.min(bandY, vb.y);
+            bandBottom = Math.max(bandBottom, vb.y + vb.h);
+          }
+        }
+        if (bandMinX < bandMaxX) {
+          const div = document.createElement('div');
+          div.className = 'loop-bar-overlay';
+          div.style.left = `${Math.round(bandMinX)}px`;
+          div.style.top = `${Math.round(bandY)}px`;
+          div.style.width = `${Math.round(bandMaxX - bandMinX)}px`;
+          div.style.height = `${Math.round(bandBottom - bandY)}px`;
+          if (!labeledFirst) {
+            const tag = document.createElement('span');
+            tag.className = 'loop-bar-overlay-tag';
+            tag.textContent = hasRange
+              ? (sIdx === eIdx ? `🔁 LOOP BAR ${sIdx + 1}` : `🔁 LOOP BARS ${sIdx + 1}–${eIdx + 1}`)
+              : '🔁 LOOP FULL SONG';
+            div.appendChild(tag);
+            labeledFirst = true;
+          }
+          vp.appendChild(div);
+        }
+      }
+    }
+
+    function updateLoopUi(rangeInfo) {
+      if (rangeInfo) STATE.loopRange = rangeInfo;
+      const box = document.getElementById('loopControlsBox');
+      const badge = document.getElementById('loopRangeBadge');
+      const btn = document.getElementById('scoreLoopBtn');
+      const startEl = document.getElementById('loopStartBar');
+      const endEl = document.getElementById('loopEndBar');
+
+      const hasRange = Boolean(STATE.loopRange && STATE.loopRange.hasRange);
+      const isActive = STATE.isLooping || hasRange;
+
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(STATE.isLooping));
+        btn.classList.toggle('active', STATE.isLooping);
+      }
+      if (box) box.classList.toggle('loop-active', isActive);
+      if (hasRange && startEl && endEl) {
+        startEl.value = STATE.loopRange.startBar;
+        endEl.value = STATE.loopRange.endBar;
+      }
+      if (badge) {
+        badge.classList.toggle('active', isActive);
+        if (hasRange) {
+          const barText = STATE.loopRange.startBar === STATE.loopRange.endBar
+            ? `Bar ${STATE.loopRange.startBar}`
+            : `Bars ${STATE.loopRange.startBar}–${STATE.loopRange.endBar}`;
+          badge.textContent = STATE.isLooping ? `Looping ${barText}` : `Selected ${barText}`;
+        } else {
+          badge.textContent = STATE.isLooping ? 'Loop: Full Song' : 'Loop: OFF';
+        }
+      }
+      renderLoopOverlay();
+    }
+
+    function registerScoreOption(value, label) {
+      const sel = document.getElementById('scoreDemoSelect');
+      if (!sel) return;
+      let group = document.getElementById('openedFilesOptGroup');
+      if (!group) {
+        group = document.createElement('optgroup');
+        group.id = 'openedFilesOptGroup';
+        group.label = 'Opened Files';
+        sel.insertBefore(group, sel.firstChild);
+      }
+      let opt = Array.from(group.children).find(o => o.value === value);
+      if (!opt) {
+        opt = document.createElement('option');
+        opt.value = value;
+        group.appendChild(opt);
+      }
+      opt.textContent = label;
+      sel.value = value;
+    }
+
+    async function loadSelectedScore(selectionValue) {
+      if (!STATE.player) return;
+      if (selectionValue && selectionValue.startsWith('file:')) {
+        const file = STATE.uploadedFiles.get(selectionValue);
+        if (!file) return;
+        try {
+          setStatus(`Loading ${file.name}…`, 'loading');
+          const res = await STATE.player.loadFile(file);
+          if (res && res.compiledTex) document.getElementById('scoreSourceEditor').value = res.compiledTex;
+        } catch (err) {
+          setStatus(`Load error: ${err.message}`, 'error');
+        }
+        return;
+      }
+      if (selectionValue && selectionValue.startsWith('custom:')) {
+        const raw = document.getElementById('scoreSourceEditor').value.trim();
+        if (!raw) return;
+        if (raw.startsWith('{') || raw.startsWith('[')) STATE.player.loadSongsterrJson(raw);
+        else STATE.player.loadAlphaTex(raw);
+        return;
+      }
+      loadDemo(selectionValue);
+    }
+
     function loadDemo(demoId) {
       if (!STATE.player) return;
       const demo = OmniTuneScorePlayerModule.DEMO_SCORES[demoId] || OmniTuneScorePlayerModule.DEMO_SCORES.bluesBendDemo;
@@ -1076,6 +1389,7 @@
     function initSlotControls(slotNum) {
       const instSel = document.getElementById(`slot${slotNum}Inst`);
       const tunSel = document.getElementById(`slot${slotNum}Tuning`);
+      const octSel = document.getElementById(`slot${slotNum}Octave`);
       const valvedCb = document.getElementById(`slot${slotNum}Valved`);
       const canvas = document.getElementById(`slot${slotNum}Canvas`);
       const slot = STATE.slots[slotNum];
@@ -1084,6 +1398,7 @@
       instSel.value = slot.type;
       tunSel.innerHTML = getTuningMenuHtml(slot.type);
       tunSel.value = slot.tuning;
+      if (octSel) octSel.value = slot.octaveOverride;
       valvedCb.checked = slot.valved;
 
       instSel.addEventListener('change', () => {
@@ -1103,6 +1418,14 @@
         refreshSlotProfile(slotNum);
         renderSlot(slotNum);
       });
+
+      if (octSel) {
+        octSel.addEventListener('change', () => {
+          slot.octaveOverride = octSel.value;
+          refreshSlotProfile(slotNum);
+          renderSlot(slotNum);
+        });
+      }
 
       valvedCb.addEventListener('change', () => {
         slot.valved = valvedCb.checked;
@@ -1183,6 +1506,52 @@
 
       window.addEventListener('resize', renderAllSlots);
 
+      // Resizable sheet music drag handle (mouse & touch + double-click reset)
+      (function initScoreResizeHandle() {
+        const shell = document.getElementById('scoreViewportShell');
+        const handle = document.getElementById('scoreResizeHandle');
+        if (!shell || !handle) return;
+        let dragging = false;
+        let startY = 0;
+        let startH = 0;
+
+        handle.addEventListener('pointerdown', e => {
+          dragging = true;
+          startY = e.clientY;
+          startH = shell.getBoundingClientRect().height;
+          handle.classList.add('dragging');
+          if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        });
+
+        handle.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          const nextH = Math.max(160, Math.min(window.innerHeight * 0.82, startH + (e.clientY - startY)));
+          shell.style.height = `${Math.round(nextH)}px`;
+        });
+
+        const stopDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          handle.classList.remove('dragging');
+        };
+        handle.addEventListener('pointerup', stopDrag);
+        handle.addEventListener('pointercancel', stopDrag);
+        handle.addEventListener('dblclick', () => {
+          shell.style.height = '310px';
+        });
+      })();
+
+      // Wire file picker buttons immediately (works synchronously on user click with no layout shift)
+      document.getElementById('scoreOpenFileBtn').addEventListener('click', () => {
+        const input = document.getElementById('scoreFileInput');
+        if (input) input.click();
+      });
+      document.getElementById('scoreOpenSfBtn').addEventListener('click', () => {
+        const input = document.getElementById('scoreSoundFontFile');
+        if (input) input.click();
+      });
+
       // Load alphaTab & initialize player
       try {
         const alphaTabLib = await loadAlphaTabLib();
@@ -1202,6 +1571,19 @@
           renderTrackMixer();
           const title = (payload.score && payload.score.title) ? payload.score.title : 'Score Loaded';
           setStatus(player.playerReady ? `${title} · Ready` : `${title} · Loading SoundFont…`, player.playerReady ? 'ready' : 'loading');
+
+          // Update bar range bounds & clear previous loop range when loading a new score
+          const barCount = Math.max(1, player.getBarCount());
+          const startEl = document.getElementById('loopStartBar');
+          const endEl = document.getElementById('loopEndBar');
+          if (startEl && endEl) {
+            startEl.max = String(barCount);
+            endEl.max = String(barCount);
+            startEl.value = '1';
+            endEl.value = String(barCount);
+          }
+          STATE.loopRange = { hasRange: false, startBar: null, endBar: null };
+          updateLoopUi();
 
           if (payload.flatBeats && payload.flatBeats.length > 0) {
             STATE.lastBeatEvent = { beat: payload.flatBeats[0], beatIndex: 0, totalBeats: payload.flatBeats.length };
@@ -1233,6 +1615,14 @@
           btn.setAttribute('aria-pressed', String(isPlaying));
         });
 
+        player.on('playbackRangeChanged', rangeInfo => {
+          updateLoopUi(rangeInfo);
+        });
+
+        if (player.api && player.api.postRenderFinished && typeof player.api.postRenderFinished.on === 'function') {
+          player.api.postRenderFinished.on(() => renderLoopOverlay());
+        }
+
         player.on('error', err => {
           setStatus(`Score Error: ${err && err.message ? err.message : 'Invalid file/syntax'}`, 'error');
         });
@@ -1240,25 +1630,42 @@
         STATE.player = player;
 
         // Wire transport & source buttons
-        document.getElementById('scoreDemoSelect').addEventListener('change', e => loadDemo(e.target.value));
-        document.getElementById('scoreLoadDemoBtn').addEventListener('click', () => loadDemo(document.getElementById('scoreDemoSelect').value));
+        document.getElementById('scoreDemoSelect').addEventListener('change', e => loadSelectedScore(e.target.value));
+        document.getElementById('scoreLoadDemoBtn').addEventListener('click', () => loadSelectedScore(document.getElementById('scoreDemoSelect').value));
         document.getElementById('scorePlayPauseBtn').addEventListener('click', () => player.playPause());
         document.getElementById('scoreStopBtn').addEventListener('click', () => player.stop());
         document.getElementById('scorePrevBeatBtn').addEventListener('click', () => player.stepNote(-1));
         document.getElementById('scoreNextBeatBtn').addEventListener('click', () => player.stepNote(1));
         document.getElementById('scoreSpeedSelect').addEventListener('change', e => player.setPlaybackSpeed(parseFloat(e.target.value) || 1));
 
-        document.getElementById('scoreLoopBtn').addEventListener('click', function() {
-          const next = this.getAttribute('aria-pressed') !== 'true';
-          this.setAttribute('aria-pressed', String(next));
-          this.classList.toggle('active', next);
-          player.setLooping(next);
+        document.getElementById('scoreLoopBtn').addEventListener('click', () => {
+          STATE.isLooping = !STATE.isLooping;
+          player.setLooping(STATE.isLooping);
+          updateLoopUi();
+        });
+
+        document.getElementById('loopApplyBarsBtn').addEventListener('click', () => {
+          const sBar = parseInt(document.getElementById('loopStartBar').value, 10) || 1;
+          const eBar = parseInt(document.getElementById('loopEndBar').value, 10) || sBar;
+          STATE.isLooping = true;
+          const info = player.setLoopRangeByBars(sBar, eBar);
+          updateLoopUi(info);
+        });
+
+        document.getElementById('loopClearBarsBtn').addEventListener('click', () => {
+          STATE.isLooping = false;
+          player.setLooping(false);
+          const info = player.clearLoopRange();
+          updateLoopUi(info);
         });
 
         document.getElementById('scoreFileInput').addEventListener('change', async e => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           try {
+            const key = `file:${file.name}`;
+            STATE.uploadedFiles.set(key, file);
+            registerScoreOption(key, `📄 ${file.name}`);
             setStatus(`Loading ${file.name}…`, 'loading');
             const res = await player.loadFile(file);
             if (res && res.compiledTex) document.getElementById('scoreSourceEditor').value = res.compiledTex;
@@ -1273,10 +1680,14 @@
           const raw = document.getElementById('scoreSourceEditor').value.trim();
           if (!raw) return;
           try {
+            STATE.customSourceCounter++;
+            const customKey = `custom:${STATE.customSourceCounter}`;
             if (raw.startsWith('{') || raw.startsWith('[')) {
               player.loadSongsterrJson(raw);
+              registerScoreOption(customKey, `Custom Songsterr JSON #${STATE.customSourceCounter}`);
             } else {
               player.loadAlphaTex(raw);
+              registerScoreOption(customKey, `Custom alphaTex #${STATE.customSourceCounter}`);
             }
           } catch (err) {
             setStatus(`Parse error: ${err.message}`, 'error');

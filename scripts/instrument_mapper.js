@@ -485,8 +485,9 @@
     }
 
     /**
-     * Pre-calculate optimal track-level octave offset (±12n) maximizing the percentage of
-     * in-range, playable notes without breaking melodic contour.
+     * Pre-calculate optimal track-level octave offset (±12n) maximizing in-range
+     * playability while strongly preferring the smallest necessary octave shift
+     * (e.g. ±1 octave instead of jumping ±2 octaves for marginal edge notes).
      */
     function computeOptimalTrackTranspose(midiPitches, profile) {
         if (!Array.isArray(midiPitches) || midiPitches.length === 0 || !profile) return 0;
@@ -494,8 +495,10 @@
         const validPitches = midiPitches.filter(m => typeof m === 'number' && Number.isFinite(m));
         if (validPitches.length === 0) return 0;
 
+        const sorted = validPitches.slice().sort((a, b) => a - b);
+        const medianMidi = sorted[Math.floor(sorted.length / 2)];
         const centerMidi = (profile.minMidi + profile.maxMidi) / 2;
-        const candidateOctaves = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+        const candidateOctaves = [0, -1, 1, -2, 2, -3, 3, -4, 4];
 
         let bestShift = 0;
         let bestScore = -Infinity;
@@ -521,9 +524,14 @@
             const resolvableRatio = resolvableCount / validPitches.length;
             const inRangeRatio = inRangeCount / validPitches.length;
             const avgDist = distSum / validPitches.length;
+            const shiftedMedian = medianMidi + shift;
+            const medianInRangeBonus = (shiftedMedian >= profile.minMidi && shiftedMedian <= profile.maxMidi) ? 1200 : 0;
 
-            // Primary: maximize resolvable notes; secondary: in-range notes; tertiary: minimal shift & centeredness
-            const score = resolvableRatio * 10000 + inRangeRatio * 1000 - Math.abs(oct) * 5 - avgDist * 0.1;
+            // Strongly prefer minimal octave shifts: only take an additional ±12st shift
+            // if it materially improves in-range coverage (at least ~18% more playable notes).
+            const octavePenalty = Math.abs(oct) * 1800;
+            const score = (resolvableRatio * 10000) + (inRangeRatio * 1500) + medianInRangeBonus - octavePenalty - (avgDist * 2);
+
             if (score > bestScore) {
                 bestScore = score;
                 bestShift = shift;

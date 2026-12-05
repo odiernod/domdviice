@@ -105,6 +105,16 @@ console.log('\n--- TEST 3: Step 2 — Out-of-Range Strategies (Octave Fold, Glob
     const optimalOffset = computeOptimalTrackTranspose(guitarTrackPitches, richterC);
     assert(optimalOffset === 12, `Optimal track transpose for E3..D4 onto C Richter is +12st (got ${optimalOffset})`);
 
+    // High melody slightly above C Richter top (C7=96): should transpose down ONLY 1 octave (-12st), NOT -24st!
+    const highTrackPitches = [76, 79, 81, 84, 88, 91, 96, 100, 103];
+    const highOffset = computeOptimalTrackTranspose(highTrackPitches, richterC);
+    assert(highOffset === -12, `High melody transposes down only 1 octave (-12st) onto C Richter (got ${highOffset})`);
+
+    // Wide guitar chord/arpeggio E2..E5: should prefer +12st (1 octave) rather than over-shifting +24st!
+    const wideGuitarPitches = [40, 47, 52, 55, 59, 64, 67, 71, 76];
+    const wideOffset = computeOptimalTrackTranspose(wideGuitarPitches, richterC);
+    assert(wideOffset === 12, `Wide guitar arpeggio prefers +12st (1 octave) onto C Richter rather than +24st (got ${wideOffset})`);
+
     const mapperTranspose = new InstrumentMapper({
         outOfRangeStrategy: 'global-transpose',
         globalTransposeSemitones: optimalOffset

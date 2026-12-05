@@ -355,8 +355,8 @@
 
         const leftPad = 56;
         const rightPad = 18;
-        const topPad = 20;
-        const bottomPad = 30;
+        const topPad = 62;
+        const bottomPad = 42;
         const usableW = w - leftPad - rightPad;
         const usableH = h - topPad - bottomPad;
 
@@ -367,7 +367,7 @@
 
         // Fretboard neck backdrop
         ctx.fillStyle = pal.boardBg;
-        ctx.fillRect(nutX, topPad - 8, usableW - openColW, usableH + 16);
+        ctx.fillRect(nutX, topPad - 18, usableW - openColW, usableH + 36);
 
         // Fret inlay markers
         const inlays = isGuitar ? [3, 5, 7, 9, 12, 15, 17, 19, 21, 24] : [5, 7, 10, 12, 15];
@@ -389,8 +389,8 @@
         for (let f = 0; f <= numFrets; f++) {
             const fx = nutX + f * fretW;
             ctx.beginPath();
-            ctx.moveTo(fx, topPad - 8);
-            ctx.lineTo(fx, topPad + usableH + 8);
+            ctx.moveTo(fx, topPad - 18);
+            ctx.lineTo(fx, topPad + usableH + 18);
             ctx.strokeStyle = f === 0 ? pal.nut : pal.fretWire;
             ctx.lineWidth = f === 0 ? 4 : 1.2;
             ctx.stroke();
@@ -401,7 +401,7 @@
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
             const labelX = f === 0 ? (leftPad + openColW / 2) : (nutX + (f - 0.5) * fretW);
-            ctx.fillText(String(f), labelX, topPad + usableH + 12);
+            ctx.fillText(String(f), labelX, topPad + usableH + 22);
         }
 
         // Strings + open string labels
@@ -913,8 +913,8 @@
 
         let desiredHeight = 200;
         if (isPiano) desiredHeight = 195;
-        else if (type === 'guitar') desiredHeight = 215;
-        else if (type === 'ukulele') desiredHeight = 170;
+        else if (type === 'guitar') desiredHeight = 320;
+        else if (type === 'ukulele') desiredHeight = 250;
         else if (type.startsWith('chromatic')) desiredHeight = 230;
         else desiredHeight = 310; // 10-hole diatonic 7 rows
 

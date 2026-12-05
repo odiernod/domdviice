@@ -358,6 +358,7 @@
                 beatChanged: new Set(),
                 playerStateChanged: new Set(),
                 playerReady: new Set(),
+                playbackRangeChanged: new Set(),
                 error: new Set(),
                 trackChanged: new Set()
             };
@@ -483,6 +484,12 @@
                             this.auditionBeat(target);
                         }
                     }
+                });
+            }
+
+            if (this.api.playbackRangeChanged && typeof this.api.playbackRangeChanged.on === 'function') {
+                this.api.playbackRangeChanged.on(range => {
+                    this._emit('playbackRangeChanged', this._describePlaybackRange(range));
                 });
             }
 
@@ -630,6 +637,91 @@
 
         setLooping(enabled) {
             if (this.api) this.api.isLooping = Boolean(enabled);
+        }
+
+        getBarCount() {
+            return (this.score && Array.isArray(this.score.masterBars)) ? this.score.masterBars.length : 0;
+        }
+
+        _describePlaybackRange(raw) {
+            const range = (raw && raw.playbackRange !== undefined) ? raw.playbackRange : raw;
+            if (!range || typeof range.startTick !== 'number' || typeof range.endTick !== 'number' || range.endTick <= range.startTick) {
+                return { hasRange: false, startTick: 0, endTick: 0, startBar: null, endBar: null };
+            }
+            const bars = (this.score && Array.isArray(this.score.masterBars)) ? this.score.masterBars : [];
+            let startBar = 1;
+            let endBar = bars.length || 1;
+            if (bars.length > 0) {
+                for (let i = 0; i < bars.length; i++) {
+                    const bStart = typeof bars[i].start === 'number' ? bars[i].start : 0;
+                    const nextStart = (i + 1 < bars.length && typeof bars[i + 1].start === 'number')
+                        ? bars[i + 1].start
+                        : Infinity;
+                    if (range.startTick >= bStart && range.startTick < nextStart) {
+                        startBar = i + 1;
+                    }
+                    if (range.endTick > bStart && range.endTick <= nextStart) {
+                        endBar = i + 1;
+                    }
+                }
+            }
+            return {
+                hasRange: true,
+                startTick: range.startTick,
+                endTick: range.endTick,
+                startBar,
+                endBar: Math.max(startBar, endBar)
+            };
+        }
+
+        setLoopRangeByBars(startBar1Based, endBar1Based) {
+            if (!this.api || !this.score || !Array.isArray(this.score.masterBars) || this.score.masterBars.length === 0) {
+                return null;
+            }
+            const bars = this.score.masterBars;
+            const total = bars.length;
+            const sBar = Math.max(1, Math.min(total, parseInt(startBar1Based, 10) || 1));
+            const eBar = Math.max(sBar, Math.min(total, parseInt(endBar1Based, 10) || sBar));
+
+            const startMb = bars[sBar - 1];
+            const endMb = bars[eBar - 1];
+            const startTick = typeof startMb.start === 'number' ? startMb.start : 0;
+            let endTick;
+            if (eBar < total && typeof bars[eBar].start === 'number') {
+                endTick = bars[eBar].start;
+            } else if (typeof endMb.calculateDuration === 'function') {
+                endTick = (typeof endMb.start === 'number' ? endMb.start : 0) + endMb.calculateDuration();
+            } else {
+                // Fallback: estimate bar duration from previous bar or 4/4 (3840 ticks)
+                const prevDur = (total > 1 && typeof bars[1].start === 'number' && typeof bars[0].start === 'number')
+                    ? (bars[1].start - bars[0].start)
+                    : 3840;
+                endTick = (typeof endMb.start === 'number' ? endMb.start : 0) + prevDur;
+            }
+
+            let range;
+            if (this.alphaTabLib && this.alphaTabLib.synth && typeof this.alphaTabLib.synth.PlaybackRange === 'function') {
+                range = new this.alphaTabLib.synth.PlaybackRange();
+                range.startTick = startTick;
+                range.endTick = endTick;
+            } else {
+                range = { startTick, endTick };
+            }
+
+            this.api.playbackRange = range;
+            this.api.isLooping = true;
+            const info = this._describePlaybackRange(range);
+            this._emit('playbackRangeChanged', info);
+            return info;
+        }
+
+        clearLoopRange() {
+            if (this.api) {
+                this.api.playbackRange = null;
+            }
+            const info = { hasRange: false, startTick: 0, endTick: 0, startBar: null, endBar: null };
+            this._emit('playbackRangeChanged', info);
+            return info;
         }
 
         getTracks() {
