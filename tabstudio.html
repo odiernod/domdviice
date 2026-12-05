@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniTune — Interactive Tab Studio</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elevated: #121722;
+      --card-bg: #151b28;
+      --card-header: #1b2234;
+      --border: #283248;
+      --border-subtle: #1e2638;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --rose: #f43f5e;
+      --input-bg: #0f131d;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elevated: #f8fafc;
+      --card-bg: #ffffff;
+      --card-header: #f8fafc;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --rose: #e11d48;
+      --input-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 12px 16px 36px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.4;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .page {
+      max-width: 1900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    :where(button, select, input, summary, a):focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* --- Header & Primary Nav (OmniTune Standard) --- */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+      text-decoration: none;
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+
+    .header-nav a {
+      color: var(--accent);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .header-nav a:hover {
+      background: rgba(37, 99, 235, 0.12);
+    }
+
+    .header-nav a.active-link {
+      background: rgba(37, 99, 235, 0.15);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* --- Controls & Buttons --- */
+    select, input[type="url"] {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--input-bg);
+      color: var(--text-main);
+      min-height: 32px;
+    }
+
+    button, .file-btn-label {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      cursor: pointer;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+
+    button:hover, .file-btn-label:hover {
+      border-color: var(--accent);
+    }
+
+    button.btn-primary, .file-btn-label.btn-primary {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    button.btn-primary:hover, .file-btn-label.btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.btn-toggle.active {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* --- Studio Cards --- */
+    .studio-card {
+      position: relative;
+      isolation: isolate;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 9px 14px;
+      background: var(--card-header);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.18);
+      color: var(--text-muted);
+    }
+
+    .status-pill.ready { background: #dcfce7; color: #166534; }
+    .status-pill.loading { background: #fef3c7; color: #92400e; }
+    .status-pill.error { background: #fee2e2; color: #991b1b; }
+
+    /* --- Toolbar & Mixer --- */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .beat-counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .mixer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .track-mixer-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .mixer-track-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+    }
+
+    .mixer-track-chip.active-track {
+      border-color: var(--accent);
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .mixer-flag {
+      min-width: 28px;
+      min-height: 28px;
+      padding: 2px 6px;
+      font-size: 11px;
+    }
+
+    .mixer-flag.muted { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .mixer-flag.soloed { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+
+    .mixer-vol {
+      width: 68px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* --- Collapsible Source / SoundFont Details (Modern Web Guidance) --- */
+    .source-details {
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+    }
+
+    .source-details summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .source-details summary::before {
+      content: '▸';
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .source-details[open] > summary::before {
+      transform: rotate(90deg);
+    }
+
+    .source-details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    .source-details:not([open])::details-content {
+      block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .source-details::details-content {
+        transition: block-size 0.25s ease-in-out, content-visibility 0.25s ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .source-details-body {
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sf-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sf-input {
+      flex: 1 1 300px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .source-textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .editor-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* --- alphaTab Viewport (always light paper for notation legibility) --- */
+    .score-viewport-shell {
+      position: relative;
+      isolation: isolate;
+      max-height: 310px;
+      overflow: auto;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 10px 18px 14px 26px;
+    }
+
+    .alphatab-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 150px;
+    }
+
+    .at-cursor-bar {
+      background: rgba(37, 99, 235, 0.12);
+    }
+
+    .at-cursor-beat {
+      background: rgba(225, 29, 72, 0.85);
+      width: 3px;
+    }
+
+    .at-highlight * {
+      fill: #e11d48;
+      stroke: #e11d48;
+    }
+
+    /* --- Real-Time Projection Stage --- */
+    .projection-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px 14px 14px;
+    }
+
+    .inst-slot {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-elevated);
+    }
+
+    .inst-slot-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--card-header);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .slot-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .slot-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .valved-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 9px;
+      min-height: 32px;
+      cursor: pointer;
+    }
+
+    .projection-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(225, 29, 72, 0.08);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      min-height: 32px;
+    }
+
+    .proj-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--rose);
+    }
+
+    .proj-note-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--rose);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .proj-note-pill small {
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .proj-ghost-pill {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px dashed #7c3aed;
+      background: rgba(124, 58, 237, 0.09);
+    }
+
+    .proj-offset-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #1d4ed8;
+      background: #dbeafe;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .proj-warn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 999px;
+      cursor: help;
+    }
+
+    .proj-warn-chip.warn-octave { background: #e0e7ff; color: #3730a3; }
+    .proj-warn-chip.warn-bend   { background: #fef3c7; color: #92400e; }
+    .proj-warn-chip.warn-poly   { background: #f3e8ff; color: #6b21a8; }
+    .proj-warn-chip.warn-range  { background: #fee2e2; color: #991b1b; }
+    .proj-warn-chip.warn-artic  { background: #e2e8f0; color: #334155; }
+
+    .canvas-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--card-bg);
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      cursor: pointer;
+    }
+
+    .inspector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--card-header);
+      border-top: 1px solid var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="app-header">
+      <div class="brand-area">
+        <a href="omnitune.html" class="brand-title">OmniTune</a>
+        <span class="brand-subtitle">Interactive Tab Studio — Cross-Instrument Score Player</span>
+      </div>
+      <div class="header-right">
+        <button type="button" id="themeToggleBtn" class="btn-toggle" title="Toggle Light / Dark Theme">🌙 Dark Theme</button>
+        <nav class="header-nav" aria-label="Primary">
+          <a href="omnitune.html">Compare Instruments</a>
+          <a href="progressionstudio.html">Chord Progression Studio</a>
+          <a href="progressionstudio.html?mode=lessons">Improvisation Practice</a>
+          <a href="tabstudio.html" class="active-link" aria-current="page">Interactive Tab Studio</a>
+          <a href="help.html">Help</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- TOP DECK: MASTER SCORE, TRANSPORT & TRACK MIXER -->
+      <section class="studio-card" aria-labelledby="scoreDeckHeading">
+        <div class="card-header">
+          <div class="card-title-row">
+            <h1 id="scoreDeckHeading" class="card-title">🎼 Master Score &amp; Transport</h1>
+            <span id="scoreStatusBadge" class="status-pill loading" role="status" aria-live="polite">Initializing alphaTab…</span>
+          </div>
+          <div class="toolbar-group">
+            <label for="scoreDemoSelect" class="control-label">Score:</label>
+            <select id="scoreDemoSelect">
+              <option value="bluesBendDemo">Demo: Blues Riff &amp; Bends (Guitar + Bass)</option>
+              <option value="songsterrPickupDemo">Demo: Pickup Bar &amp; Triplets (Songsterr JSON)</option>
+              <option value="wideRangeArpeggioDemo">Demo: Wide-Range Arpeggio &amp; Chords</option>
+            </select>
+            <button type="button" id="scoreLoadDemoBtn">Reload</button>
+            <label for="scoreFileInput" class="file-btn-label btn-primary">📂 Open File</label>
+            <input type="file" id="scoreFileInput" class="visually-hidden" accept=".gp,.gp3,.gp4,.gp5,.gpx,.gp8,.musicxml,.mxl,.xml,.atex,.tex,.json" />
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="toolbar-group">
+            <button type="button" id="scorePlayPauseBtn" class="btn-primary" aria-pressed="false">▶ Play</button>
+            <button type="button" id="scoreStopBtn">⏹ Stop</button>
+            <button type="button" id="scorePrevBeatBtn" title="Step to previous note (ArrowLeft)">⏮ Prev (←)</button>
+            <button type="button" id="scoreNextBeatBtn" title="Step to next note (ArrowRight)">⏭ Next (→)</button>
+            <span id="scoreBeatCounter" class="beat-counter">Beat 0 / 0</span>
+          </div>
+          <div class="toolbar-group">
+            <label for="scoreSpeedSelect" class="control-label">Speed:</label>
+            <select id="scoreSpeedSelect">
+              <option value="0.5">0.5×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.25">1.25×</option>
+            </select>
+            <button type="button" id="scoreLoopBtn" class="btn-toggle" aria-pressed="false">🔁 Loop</button>
+          </div>
+        </div>
+
+        <div class="mixer-bar">
+          <span class="control-label">Tracks:</span>
+          <div id="scoreTrackMixer" class="track-mixer-list">
+            <span style="font-size:12px;color:var(--text-muted);">Loading tracks…</span>
+          </div>
+        </div>
+
+        <details class="source-details">
+          <summary>Edit alphaTex / Paste Songsterr JSON &amp; SoundFont (.sf2)</summary>
+          <div class="source-details-body">
+            <div class="sf-row">
+              <label for="scoreSoundFontInput" class="control-label">SoundFont (.sf2):</label>
+              <input type="url" id="scoreSoundFontInput" class="sf-input" value="https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/soundfont/sonivox.sf2" />
+              <button type="button" id="scoreLoadSoundFontBtn">Load URL</button>
+              <label for="scoreSoundFontFile" class="file-btn-label">Local .sf2</label>
+              <input type="file" id="scoreSoundFontFile" class="visually-hidden" accept=".sf2,.sf3" />
+            </div>
+            <label for="scoreSourceEditor" class="visually-hidden">alphaTex or Songsterr JSON Source</label>
+            <textarea id="scoreSourceEditor" class="source-textarea" rows="5" spellcheck="false" placeholder="Paste alphaTex (.atex) or Songsterr Track JSON here..."></textarea>
+            <div class="toolbar-group">
+              <button type="button" id="scoreLoadEditorBtn" class="btn-primary">Compile &amp; Load Source</button>
+              <span class="editor-hint">Tip: Use <code>←</code> / <code>→</code> keys to step note-by-note with audio preview, or click any note on the score to seek.</span>
+            </div>
+          </div>
+        </details>
+
+        <div class="score-viewport-shell">
+          <div id="alphaTabViewport" class="alphatab-viewport"></div>
+        </div>
+      </section>
+
+      <!-- BOTTOM DECK: REAL-TIME CROSS-INSTRUMENT PROJECTION -->
+      <section class="studio-card" style="margin-top:12px;" aria-labelledby="projectionHeading">
+        <div class="card-header">
+          <div class="card-title-row">
+            <h2 id="projectionHeading" class="card-title">🎯 Live Cross-Instrument Projection</h2>
+          </div>
+          <div class="toolbar-group">
+            <label for="rangeStrategySelect" class="control-label">Range:</label>
+            <select id="rangeStrategySelect" title="Out-of-range pitch handling strategy">
+              <option value="octave-fold" selected>Octave Fold</option>
+              <option value="global-transpose">Track Transpose (±12n)</option>
+              <option value="clamp-warn">Clamp &amp; Warn</option>
+            </select>
+
+            <label for="chordPrioritySelect" class="control-label">Chord:</label>
+            <select id="chordPrioritySelect" title="Single-note fallback priority for impossible chords">
+              <option value="top-note" selected>Top Note (Lead)</option>
+              <option value="root-note">Root Note (Bass)</option>
+            </select>
+
+            <button type="button" id="accidentalBtn" class="btn-toggle active" aria-pressed="true">Notes: ♭ Flats</button>
+            <button type="button" id="noteNamesBtn" class="btn-toggle active" aria-pressed="true">Note Names: ON</button>
+            <button type="button" id="compareSecondBtn" class="btn-toggle active" aria-pressed="true">2nd Instrument: ON</button>
+          </div>
+        </div>
+
+        <div class="projection-slots">
+          <!-- TARGET INSTRUMENT 1 (Default: Upgraded 61-Key Horizontal Piano C2–C7) -->
+          <div class="inst-slot" id="slot1Card">
+            <div class="inst-slot-header">
+              <div class="slot-badge">
+                <span class="slot-num">1</span>
+                <span id="slot1Title">Piano Keyboard (61-Key C2–C7)</span>
+              </div>
+              <div class="toolbar-group">
+                <label for="slot1Inst" class="visually-hidden">Target Instrument 1</label>
+                <select id="slot1Inst"></select>
+                <label for="slot1Tuning" class="visually-hidden">Target Instrument 1 Tuning</label>
+                <select id="slot1Tuning"></select>
+                <label id="slot1ValvedWrap" class="valved-toggle" style="display:none;">
+                  <input type="checkbox" id="slot1Valved" /> Half-Valved
+                </label>
+              </div>
+            </div>
+            <div id="slot1Status" class="projection-strip"></div>
+            <div class="canvas-wrap">
+              <canvas id="slot1Canvas" aria-label="Target Instrument 1 Projection Visualizer"></canvas>
+            </div>
+          </div>
+
+          <!-- TARGET INSTRUMENT 2 (Default: 10-Hole Diatonic Harmonica C Richter) -->
+          <div class="inst-slot" id="slot2Card">
+            <div class="inst-slot-header">
+              <div class="slot-badge">
+                <span class="slot-num">2</span>
+                <span id="slot2Title">Richter Harmonica — C</span>
+              </div>
+              <div class="toolbar-group">
+                <label for="slot2Inst" class="visually-hidden">Target Instrument 2</label>
+                <select id="slot2Inst"></select>
+                <label for="slot2Tuning" class="visually-hidden">Target Instrument 2 Tuning</label>
+                <select id="slot2Tuning"></select>
+                <label id="slot2ValvedWrap" class="valved-toggle" style="display:none;">
+                  <input type="checkbox" id="slot2Valved" /> Half-Valved
+                </label>
+              </div>
+            </div>
+            <div id="slot2Status" class="projection-strip"></div>
+            <div class="canvas-wrap">
+              <canvas id="slot2Canvas" aria-label="Target Instrument 2 Projection Visualizer"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="inspector-bar">
+          <span id="inspectorReadout">Click any piano key, guitar fret, or harmonica hole to audition its exact pitch. Use ← / → to step note-by-note.</span>
+          <span style="font-size:11px;">Master audio plays unmodified via alphaTab SoundFont while instruments dynamically remap pitches, bends &amp; chords.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="scripts/webaudio_tools.js"></script>
+  <script src="scripts/tone.js"></script>
+  <script src="scripts/tuning_definitions.js"></script>
+  <script src="scripts/tuning_engine.js"></script>
+  <script src="scripts/instrument_mapper.js"></script>
+  <script src="scripts/songsterr_compiler.js"></script>
+  <script src="scripts/alphatab_player.js"></script>
+  <script src="scripts/tabstudio_visualizer.js"></script>
+
+  <script>
+  (function() {
+    'use strict';
+
+    const ALPHATAB_CDNS = [
+      'https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/alphaTab.min.js',
+      'https://unpkg.com/@coderline/alphatab@latest/dist/alphaTab.min.js'
+    ];
+
+    const STATE = {
+      theme: 'light',
+      accidentalMode: 'flats',
+      showNoteNames: true,
+      showSecondInstrument: true,
+      outOfRangeStrategy: 'octave-fold',
+      polyphonyPriority: 'top-note',
+      player: null,
+      lastBeatEvent: null,
+      trackMidiPitches: [],
+      slots: {
+        1: { type: 'piano61', tuning: 'piano61', valved: false, profile: null, mapper: null, offset: 0, mapped: null, hitBoxes: [] },
+        2: { type: 'diatonicrichter', tuning: 'c', valved: false, profile: null, mapper: null, offset: 0, mapped: null, hitBoxes: [] }
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function isTenHoleDiatonic(type) {
+      return type && type !== 'piano61' && type !== 'piano88' && type !== 'piano' && type !== 'guitar' && type !== 'ukulele' && !type.startsWith('chromatic');
+    }
+
+    function buildInstrumentOptionsHtml() {
+      const harmonicaOpts = Object.keys(HARMONICA_TUNINGS).map(k =>
+        `<option value="${k}">${HARMONICA_TUNINGS[k].name}</option>`
+      ).join('\n');
+
+      return `
+        <optgroup label="Keyboard &amp; Fretted">
+          <option value="piano61">Piano Keyboard (61 / 88-Key)</option>
+          <option value="guitar">Guitar (6-String, 24 Frets)</option>
+          <option value="ukulele">Ukulele / 4-String Bass</option>
+        </optgroup>
+        <optgroup label="10-Hole Diatonic Harmonicas">
+          ${harmonicaOpts}
+        </optgroup>
+        <optgroup label="Chromatic Harmonicas">
+          <option value="chromatic12solo">Chromatic 12 (Solo)</option>
+          <option value="chromatic12bebop">Chromatic 12 (Bebop)</option>
+          <option value="chromatic12c6">Chromatic 12 (C6)</option>
+          <option value="chromatic12power">Chromatic 12 (PowerChromatic)</option>
+          <option value="chromatic16solo">Chromatic 16 (Solo)</option>
+          <option value="chromatic16bebop">Chromatic 16 (Bebop)</option>
+          <option value="chromatic16c6">Chromatic 16 (C6)</option>
+          <option value="chromatic16power">Chromatic 16 (PowerChromatic)</option>
+        </optgroup>
+      `;
+    }
+
+    function getTuningMenuHtml(type) {
+      if (type === 'piano61' || type === 'piano88' || type === 'piano') {
+        return `
+          <option value="piano61">61-Key (C2–C7)</option>
+          <option value="piano88">88-Key Grand (A0–C8)</option>
+        `;
+      }
+      return menu[type] || '<option value="c">C</option>';
+    }
+
+    function setStatus(text, kind = 'info') {
+      const el = document.getElementById('scoreStatusBadge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `status-pill ${kind}`;
+    }
+
+    function playMidis(midis) {
+      if (!Array.isArray(midis) || midis.length === 0) return;
+      try {
+        if (typeof initAudio === 'function') initAudio();
+        if (!window.audioContext) return;
+        if (window.audioContext.state !== 'running') window.audioContext.resume();
+
+        const unique = Array.from(new Set(midis.filter(m => typeof m === 'number' && Number.isFinite(m))));
+        if (unique.length === 0) return;
+
+        if (Array.isArray(window.voices) && window.voices.length > 0) {
+          const count = Math.min(unique.length, window.voices.length);
+          for (let i = 0; i < count; i++) {
+            window.voices[i].start(TuningEngine.midiToFrequency(unique[i]), count, true);
+          }
+        }
+      } catch (e) {
+        console.warn('Web Audio preview error:', e);
+      }
+    }
+
+    function auditionBeat(beat) {
+      if (!beat || !Array.isArray(beat.notes)) return;
+      const midis = beat.notes.map(n => (typeof n.realValue === 'number' ? n.realValue : n.midi));
+      playMidis(midis);
+    }
+
+    function loadAlphaTabLib() {
+      if (typeof window.alphaTab !== 'undefined') return Promise.resolve(window.alphaTab);
+      return new Promise((resolve, reject) => {
+        let idx = 0;
+        function next() {
+          if (idx >= ALPHATAB_CDNS.length) {
+            reject(new Error('Could not load @coderline/alphatab from CDN.'));
+            return;
+          }
+          const s = document.createElement('script');
+          s.src = ALPHATAB_CDNS[idx++];
+          s.async = true;
+          s.onload = () => (typeof window.alphaTab !== 'undefined' ? resolve(window.alphaTab) : next());
+          s.onerror = () => { s.remove(); next(); };
+          document.head.appendChild(s);
+        }
+        next();
+      });
+    }
+
+    function refreshSlotProfile(slotNum) {
+      const slot = STATE.slots[slotNum];
+      slot.profile = OmniTuneMapper.createInstrumentProfileFromBank(slot.type, slot.tuning, slot.valved);
+      if (!slot.mapper) {
+        slot.mapper = new OmniTuneMapper.InstrumentMapper({
+          outOfRangeStrategy: STATE.outOfRangeStrategy,
+          polyphonyPriority: STATE.polyphonyPriority
+        });
+      } else {
+        slot.mapper.reset();
+      }
+      slot.offset = OmniTuneMapper.computeOptimalTrackTranspose(STATE.trackMidiPitches, slot.profile);
+      slot.mapper.setOptions({
+        outOfRangeStrategy: STATE.outOfRangeStrategy,
+        polyphonyPriority: STATE.polyphonyPriority,
+        globalTransposeSemitones: slot.offset
+      });
+
+      const titleEl = document.getElementById(`slot${slotNum}Title`);
+      if (titleEl && slot.profile) titleEl.textContent = slot.profile.name;
+
+      const valvedWrap = document.getElementById(`slot${slotNum}ValvedWrap`);
+      if (valvedWrap) {
+        valvedWrap.style.display = isTenHoleDiatonic(slot.type) ? 'inline-flex' : 'none';
+      }
+    }
+
+    function formatWarningChip(w) {
+      const map = {
+        'octave-shifted': { icon: '↕', cls: 'warn-octave', text: 'Octave' },
+        'bend-remapped': { icon: '↪', cls: 'warn-bend', text: 'Bend Remapped' },
+        'polyphony-reduced': { icon: '◈', cls: 'warn-poly', text: 'Chord Reduced' },
+        'out-of-range': { icon: '⚠', cls: 'warn-range', text: 'Out of Range' },
+        'articulation-unsupported': { icon: '•', cls: 'warn-artic', text: 'Artic. Omitted' }
+      };
+      const meta = map[w.type] || { icon: '!', cls: 'warn-range', text: w.type };
+      return `<span class="proj-warn-chip ${meta.cls}" title="${escapeHtml(w.detail)}">${meta.icon} ${meta.text}</span>`;
+    }
+
+    function renderSlot(slotNum) {
+      const slot = STATE.slots[slotNum];
+      if (!slot.profile) refreshSlotProfile(slotNum);
+      if (slotNum === 2 && !STATE.showSecondInstrument) return;
+
+      const beat = STATE.lastBeatEvent ? STATE.lastBeatEvent.beat : null;
+      slot.mapped = beat
+        ? slot.mapper.mapBeat(beat, slot.profile, {
+            outOfRangeStrategy: STATE.outOfRangeStrategy,
+            polyphonyPriority: STATE.polyphonyPriority,
+            globalTransposeSemitones: slot.offset
+          })
+        : null;
+
+      // Render canvas
+      const canvas = document.getElementById(`slot${slotNum}Canvas`);
+      slot.hitBoxes = TabStudioVisualizer.renderInstrument(canvas, slot, slot.mapped, {
+        isLight: STATE.theme === 'light',
+        accidentalMode: STATE.accidentalMode,
+        showNoteNames: STATE.showNoteNames
+      });
+
+      // Render projection status strip
+      const strip = document.getElementById(`slot${slotNum}Status`);
+      if (!strip) return;
+
+      const offsetPill = STATE.outOfRangeStrategy === 'global-transpose'
+        ? `<span class="proj-offset-pill">Track Offset: ${slot.offset > 0 ? '+' : ''}${slot.offset}st</span>`
+        : '';
+
+      if (!slot.mapped || slot.mapped.isRest) {
+        strip.innerHTML = `<span class="proj-label">Now:</span> <span style="color:var(--text-muted);font-style:italic;">Rest / Waiting</span> ${offsetPill}`;
+        return;
+      }
+
+      const activeHtml = slot.mapped.activePositions.map(p => {
+        const pitch = TabStudioVisualizer.pitchLabel(p.midi, STATE.accidentalMode, true);
+        const showSub = p.action !== 'key' && p.label.toUpperCase() !== pitch.toUpperCase();
+        return showSub
+          ? `<span class="proj-note-pill">${escapeHtml(p.label)} <small>${escapeHtml(pitch)}</small></span>`
+          : `<span class="proj-note-pill">${escapeHtml(pitch)}</span>`;
+      }).join('');
+
+      const ghostHtml = slot.mapped.ghostPositions.length > 0
+        ? `<span class="proj-ghost-pill" title="Dropped chord tones shown as dashed markers">Ghost: ${slot.mapped.ghostPositions.map(p => escapeHtml(p.label)).join(', ')}</span>`
+        : '';
+
+      const seen = new Set();
+      const warnHtml = slot.mapped.warnings
+        .filter(w => !seen.has(w.type) && seen.add(w.type))
+        .map(formatWarningChip)
+        .join('');
+
+      strip.innerHTML = `
+        <span class="proj-label">Now:</span>
+        ${activeHtml || '<span style="color:var(--text-muted);">—</span>'}
+        ${ghostHtml}
+        ${offsetPill}
+        ${warnHtml}
+      `;
+    }
+
+    function renderAllSlots() {
+      renderSlot(1);
+      if (STATE.showSecondInstrument) renderSlot(2);
+    }
+
+    function renderTrackMixer() {
+      const host = document.getElementById('scoreTrackMixer');
+      if (!host || !STATE.player) return;
+      const tracks = STATE.player.getTracks();
+      if (!tracks.length) {
+        host.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">No tracks loaded.</span>';
+        return;
+      }
+
+      host.innerHTML = tracks.map(tr => `
+        <div class="mixer-track-chip ${tr.isActive ? 'active-track' : ''}">
+          <button type="button" class="${tr.isActive ? 'btn-primary' : 'btn-toggle'}"
+                  data-action="select" data-track-idx="${tr.index}" aria-pressed="${tr.isActive}">
+            ${tr.isActive ? '● ' : ''}${escapeHtml(tr.name)}${tr.isPercussion ? ' (Drums)' : ''}
+          </button>
+          <button type="button" class="mixer-flag ${tr.mute ? 'muted' : ''}"
+                  data-action="mute" data-track-idx="${tr.index}" aria-pressed="${tr.mute}" aria-label="Mute ${escapeHtml(tr.name)}">M</button>
+          <button type="button" class="mixer-flag ${tr.solo ? 'soloed' : ''}"
+                  data-action="solo" data-track-idx="${tr.index}" aria-pressed="${tr.solo}" aria-label="Solo ${escapeHtml(tr.name)}">S</button>
+          <label>
+            <span class="visually-hidden">${escapeHtml(tr.name)} Volume</span>
+            <input type="range" class="mixer-vol" min="0" max="1.5" step="0.05"
+                   value="${tr.volume.toFixed(2)}" data-action="volume" data-track-idx="${tr.index}" title="Volume" />
+          </label>
+        </div>
+      `).join('');
+    }
+
+    function updateBeatCounter(ev) {
+      const el = document.getElementById('scoreBeatCounter');
+      if (!el) return;
+      if (!ev || !ev.totalBeats) {
+        el.textContent = 'Beat 0 / 0';
+        return;
+      }
+      const barPart = (ev.beat && typeof ev.beat.barIndex === 'number') ? ` · Bar ${ev.beat.barIndex + 1}` : '';
+      el.textContent = `Beat ${ev.beatIndex + 1} / ${ev.totalBeats}${barPart}`;
+    }
+
+    function loadDemo(demoId) {
+      if (!STATE.player) return;
+      const demo = OmniTuneScorePlayerModule.DEMO_SCORES[demoId] || OmniTuneScorePlayerModule.DEMO_SCORES.bluesBendDemo;
+      const editor = document.getElementById('scoreSourceEditor');
+      try {
+        if (demo.format === 'songsterr') {
+          STATE.player.loadSongsterrJson(demo.content);
+          if (editor) editor.value = JSON.stringify(demo.content, null, 2);
+        } else {
+          STATE.player.loadAlphaTex(demo.content);
+          if (editor) editor.value = demo.content;
+        }
+      } catch (err) {
+        setStatus(`Load error: ${err.message}`, 'error');
+      }
+    }
+
+    function initSlotControls(slotNum) {
+      const instSel = document.getElementById(`slot${slotNum}Inst`);
+      const tunSel = document.getElementById(`slot${slotNum}Tuning`);
+      const valvedCb = document.getElementById(`slot${slotNum}Valved`);
+      const canvas = document.getElementById(`slot${slotNum}Canvas`);
+      const slot = STATE.slots[slotNum];
+
+      instSel.innerHTML = buildInstrumentOptionsHtml();
+      instSel.value = slot.type;
+      tunSel.innerHTML = getTuningMenuHtml(slot.type);
+      tunSel.value = slot.tuning;
+      valvedCb.checked = slot.valved;
+
+      instSel.addEventListener('change', () => {
+        slot.type = instSel.value;
+        tunSel.innerHTML = getTuningMenuHtml(slot.type);
+        slot.tuning = tunSel.value;
+        if (!isTenHoleDiatonic(slot.type)) {
+          slot.valved = false;
+          valvedCb.checked = false;
+        }
+        refreshSlotProfile(slotNum);
+        renderSlot(slotNum);
+      });
+
+      tunSel.addEventListener('change', () => {
+        slot.tuning = tunSel.value;
+        refreshSlotProfile(slotNum);
+        renderSlot(slotNum);
+      });
+
+      valvedCb.addEventListener('change', () => {
+        slot.valved = valvedCb.checked;
+        refreshSlotProfile(slotNum);
+        renderSlot(slotNum);
+      });
+
+      canvas.addEventListener('pointerdown', e => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        for (const hb of slot.hitBoxes) {
+          if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
+            playMidis([hb.midi]);
+            const insp = document.getElementById('inspectorReadout');
+            if (insp) insp.textContent = `Auditioned: ${hb.label} (MIDI ${hb.midi})`;
+            break;
+          }
+        }
+      });
+
+      refreshSlotProfile(slotNum);
+    }
+
+    async function bootstrap() {
+      initSlotControls(1);
+      initSlotControls(2);
+      renderAllSlots();
+
+      // Theme toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', function() {
+        STATE.theme = STATE.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', STATE.theme);
+        this.textContent = STATE.theme === 'light' ? '🌙 Dark Theme' : '☀️ Light Theme';
+        renderAllSlots();
+      });
+
+      // Projection controls
+      document.getElementById('rangeStrategySelect').addEventListener('change', e => {
+        STATE.outOfRangeStrategy = e.target.value;
+        refreshSlotProfile(1);
+        refreshSlotProfile(2);
+        renderAllSlots();
+      });
+
+      document.getElementById('chordPrioritySelect').addEventListener('change', e => {
+        STATE.polyphonyPriority = e.target.value;
+        refreshSlotProfile(1);
+        refreshSlotProfile(2);
+        renderAllSlots();
+      });
+
+      document.getElementById('accidentalBtn').addEventListener('click', function() {
+        STATE.accidentalMode = STATE.accidentalMode === 'flats' ? 'sharps' : 'flats';
+        const isFlats = STATE.accidentalMode === 'flats';
+        this.textContent = isFlats ? 'Notes: ♭ Flats' : 'Notes: ♯ Sharps';
+        this.setAttribute('aria-pressed', String(isFlats));
+        this.classList.toggle('active', isFlats);
+        renderAllSlots();
+      });
+
+      document.getElementById('noteNamesBtn').addEventListener('click', function() {
+        STATE.showNoteNames = !STATE.showNoteNames;
+        this.textContent = STATE.showNoteNames ? 'Note Names: ON' : 'Note Names: OFF';
+        this.setAttribute('aria-pressed', String(STATE.showNoteNames));
+        this.classList.toggle('active', STATE.showNoteNames);
+        renderAllSlots();
+      });
+
+      document.getElementById('compareSecondBtn').addEventListener('click', function() {
+        STATE.showSecondInstrument = !STATE.showSecondInstrument;
+        this.textContent = STATE.showSecondInstrument ? '2nd Instrument: ON' : '+ Compare 2nd Instrument';
+        this.setAttribute('aria-pressed', String(STATE.showSecondInstrument));
+        this.classList.toggle('active', STATE.showSecondInstrument);
+        document.getElementById('slot2Card').hidden = !STATE.showSecondInstrument;
+        if (STATE.showSecondInstrument) renderSlot(2);
+      });
+
+      window.addEventListener('resize', renderAllSlots);
+
+      // Load alphaTab & initialize player
+      try {
+        const alphaTabLib = await loadAlphaTabLib();
+        const player = new OmniTuneScorePlayerModule.OmniTuneScorePlayer({
+          container: document.getElementById('alphaTabViewport'),
+          alphaTab: alphaTabLib,
+          soundFontUrl: document.getElementById('scoreSoundFontInput').value.trim(),
+          onAuditionBeat: auditionBeat
+        });
+
+        player.on('playerReady', () => setStatus('SoundFont Ready', 'ready'));
+
+        player.on('scoreLoaded', payload => {
+          STATE.trackMidiPitches = payload.trackMidiPitches || [];
+          refreshSlotProfile(1);
+          refreshSlotProfile(2);
+          renderTrackMixer();
+          const title = (payload.score && payload.score.title) ? payload.score.title : 'Score Loaded';
+          setStatus(player.playerReady ? `${title} · Ready` : `${title} · Loading SoundFont…`, player.playerReady ? 'ready' : 'loading');
+
+          if (payload.flatBeats && payload.flatBeats.length > 0) {
+            STATE.lastBeatEvent = { beat: payload.flatBeats[0], beatIndex: 0, totalBeats: payload.flatBeats.length };
+            updateBeatCounter(STATE.lastBeatEvent);
+          } else {
+            STATE.lastBeatEvent = null;
+            updateBeatCounter(null);
+          }
+          renderAllSlots();
+        });
+
+        player.on('trackChanged', payload => {
+          STATE.trackMidiPitches = payload.trackMidiPitches || [];
+          refreshSlotProfile(1);
+          refreshSlotProfile(2);
+          renderTrackMixer();
+          renderAllSlots();
+        });
+
+        player.on('beatChanged', ev => {
+          STATE.lastBeatEvent = ev;
+          updateBeatCounter(ev);
+          renderAllSlots();
+        });
+
+        player.on('playerStateChanged', ({ isPlaying }) => {
+          const btn = document.getElementById('scorePlayPauseBtn');
+          btn.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+          btn.setAttribute('aria-pressed', String(isPlaying));
+        });
+
+        player.on('error', err => {
+          setStatus(`Score Error: ${err && err.message ? err.message : 'Invalid file/syntax'}`, 'error');
+        });
+
+        STATE.player = player;
+
+        // Wire transport & source buttons
+        document.getElementById('scoreDemoSelect').addEventListener('change', e => loadDemo(e.target.value));
+        document.getElementById('scoreLoadDemoBtn').addEventListener('click', () => loadDemo(document.getElementById('scoreDemoSelect').value));
+        document.getElementById('scorePlayPauseBtn').addEventListener('click', () => player.playPause());
+        document.getElementById('scoreStopBtn').addEventListener('click', () => player.stop());
+        document.getElementById('scorePrevBeatBtn').addEventListener('click', () => player.stepNote(-1));
+        document.getElementById('scoreNextBeatBtn').addEventListener('click', () => player.stepNote(1));
+        document.getElementById('scoreSpeedSelect').addEventListener('change', e => player.setPlaybackSpeed(parseFloat(e.target.value) || 1));
+
+        document.getElementById('scoreLoopBtn').addEventListener('click', function() {
+          const next = this.getAttribute('aria-pressed') !== 'true';
+          this.setAttribute('aria-pressed', String(next));
+          this.classList.toggle('active', next);
+          player.setLooping(next);
+        });
+
+        document.getElementById('scoreFileInput').addEventListener('change', async e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            setStatus(`Loading ${file.name}…`, 'loading');
+            const res = await player.loadFile(file);
+            if (res && res.compiledTex) document.getElementById('scoreSourceEditor').value = res.compiledTex;
+          } catch (err) {
+            setStatus(`Load error: ${err.message}`, 'error');
+          } finally {
+            e.target.value = '';
+          }
+        });
+
+        document.getElementById('scoreLoadEditorBtn').addEventListener('click', () => {
+          const raw = document.getElementById('scoreSourceEditor').value.trim();
+          if (!raw) return;
+          try {
+            if (raw.startsWith('{') || raw.startsWith('[')) {
+              player.loadSongsterrJson(raw);
+            } else {
+              player.loadAlphaTex(raw);
+            }
+          } catch (err) {
+            setStatus(`Parse error: ${err.message}`, 'error');
+          }
+        });
+
+        document.getElementById('scoreLoadSoundFontBtn').addEventListener('click', () => {
+          const url = document.getElementById('scoreSoundFontInput').value.trim();
+          if (!url) return;
+          setStatus('Loading SoundFont…', 'loading');
+          player.loadSoundFont(url);
+        });
+
+        document.getElementById('scoreSoundFontFile').addEventListener('change', async e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          setStatus(`Loading ${file.name}…`, 'loading');
+          const buf = await file.arrayBuffer();
+          player.loadSoundFont(new Uint8Array(buf));
+          e.target.value = '';
+        });
+
+        const mixer = document.getElementById('scoreTrackMixer');
+        mixer.addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const idx = parseInt(btn.dataset.trackIdx, 10);
+          const tr = player.getTracks()[idx];
+          if (!tr) return;
+          if (btn.dataset.action === 'select') player.selectRenderTrack(idx);
+          else if (btn.dataset.action === 'mute') { player.setTrackMute(idx, !tr.mute); renderTrackMixer(); }
+          else if (btn.dataset.action === 'solo') { player.setTrackSolo(idx, !tr.solo); renderTrackMixer(); }
+        });
+        mixer.addEventListener('input', e => {
+          const sl = e.target.closest('input[data-action="volume"]');
+          if (!sl) return;
+          player.setTrackVolume(parseInt(sl.dataset.trackIdx, 10), parseFloat(sl.value));
+        });
+
+        document.addEventListener('keydown', e => {
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+          if (e.key === 'ArrowRight') { e.preventDefault(); player.stepNote(1); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); player.stepNote(-1); }
+        });
+
+        // Load initial demo score immediately
+        loadDemo('bluesBendDemo');
+      } catch (err) {
+        setStatus(err.message || 'Failed to initialize alphaTab', 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', bootstrap);
+  })();
+  </script>
+</body>
+</html>
