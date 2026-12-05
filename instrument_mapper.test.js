@@ -216,6 +216,33 @@ console.log('\n--- TEST 6: Legato / Proximity Continuity Across Consecutive Beat
     const prevFret = b1.activePositions[0].fret;
     const b2 = mapper.mapBeat({ tick: 480, notes: [{ realValue: 71 }] }, stdGuitar); // B4: S1 F7, S2 F12, S3 F16
     assert(Math.abs(b2.activePositions[0].fret - prevFret) <= 5, `Legato proximity keeps B4 near previous fret ${prevFret} (picked S${b2.activePositions[0].string} F${b2.activePositions[0].fret})`);
+
+    // Harmonica slight draw preference vs legato/proximity blow preference:
+    // On C Richter, G4 (MIDI 67) is both Hole 2 Draw (2D) and Hole 3 Blow (3B).
+    // 1) Starting cold -> Draw (2D) wins for expressivity.
+    const harpCold = new InstrumentMapper();
+    const g4Cold = harpCold.mapBeat({ tick: 0, notes: [{ realValue: 67 }] }, richterC);
+    assert(g4Cold.activePositions[0].hole === 2 && g4Cold.activePositions[0].action === 'draw', 'Harmonica prefers Draw (2D) for G4 when starting cold');
+
+    // 2) Coming from Hole 4 Blow (C5 = MIDI 72) -> Blow (3B) wins for legato & proximity!
+    const harpLegato = new InstrumentMapper();
+    harpLegato.mapBeat({ tick: 0, notes: [{ realValue: 72 }] }, richterC); // 4B
+    const g4After4B = harpLegato.mapBeat({ tick: 480, notes: [{ realValue: 67 }] }, richterC);
+    assert(g4After4B.activePositions[0].hole === 3 && g4After4B.activePositions[0].action === 'blow', 'Harmonica chooses Blow (3B) for G4 after 4B when legato/proximity favors blow');
+
+    // 3) Even when Draw is on a HIGHER hole than Blow (e.g. PowerChromatic 10: D5=74 is 1D and 2B; let's check PowerBender D5=74 is 4D and 5B;
+    //    or custom profile where hole 3 blow & hole 4 draw share MIDI 67), Draw still wins cold!
+    const customHarp = {
+        id: 'test-harp', name: 'Test Harp', minMidi: 60, maxMidi: 84, maxPolyphony: 1,
+        bendCapability: 'down-only', supportsVibrato: true, supportsLegatoSlide: false,
+        resolvePitch: (m) => m === 67 ? [
+            { id: 'hole3-blow', midi: 67, label: '3B', action: 'blow', bendSemitones: 0, hole: 3 },
+            { id: 'hole4-draw', midi: 67, label: '4D', action: 'draw', bendSemitones: 0, hole: 4 }
+        ] : []
+    };
+    const customMapper = new InstrumentMapper();
+    const customG4 = customMapper.mapBeat({ tick: 0, notes: [{ realValue: 67 }] }, customHarp);
+    assert(customG4.activePositions[0].action === 'draw' && customG4.activePositions[0].hole === 4, 'Draw wins over Blow on cold start even when Draw is on a higher hole');
 }
 
 console.log('\n================================');

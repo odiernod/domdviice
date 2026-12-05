@@ -248,9 +248,10 @@
             }
         }
 
-        // Order each pitch's candidates: natural reeds > dual-reed bends > valve bends > overblows/overdraws
+        // Order each pitch's candidates: natural draw > natural blow > dual-reed bends > valve bends > overblows/overdraws
         const priorityRank = (p) => {
-            if ((p.action === 'blow' || p.action === 'draw') && !p.bendSemitones) return 0;
+            if (p.action === 'draw' && !p.bendSemitones) return 0;
+            if (p.action === 'blow' && !p.bendSemitones) return 0.5;
             if (!p.isValveBend && (p.action === 'blow' || p.action === 'draw')) return 1 + Math.abs(p.bendSemitones || 0);
             if (p.isValveBend) return 5;
             return 8; // overblow / overdraw
@@ -630,6 +631,11 @@
         if (pos.isValveBend) return 8;
         if ((pos.action === 'blow' || pos.action === 'draw') && pos.bendSemitones) {
             return 2 + Math.abs(pos.bendSemitones) * 1.5;
+        }
+        // On harmonicas, give natural draw reeds a slight expressivity preference (0 vs 0.75)
+        // while keeping it small enough that blow still wins whenever legato/proximity favors it.
+        if (typeof pos.hole === 'number' && pos.action === 'blow' && !pos.bendSemitones) {
+            return (pos.slideIn ? 2 : 0) + 0.75;
         }
         if (pos.slideIn) return 2;
         if (typeof pos.fret === 'number') {

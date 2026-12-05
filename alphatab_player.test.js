@@ -112,8 +112,10 @@ console.log('\n--- TEST 2: Beat Flattening (Skips Rests & Merges Simultaneous Mu
 console.log('\n--- TEST 3: alphaTab Initialization Config Verification ---');
 {
     let capturedSettings = null;
+    const mockScrollContainer = { id: 'mock-scroll-shell' };
     const fakeAlphaTab = {
         PlayerMode: { Disabled: 0, EnabledSynthesizer: 2 },
+        ScrollMode: { Off: 0, Continuous: 1, OffScreen: 2 },
         AlphaTabApi: function(container, settings) {
             capturedSettings = settings;
             return createMockAlphaTabApi();
@@ -121,7 +123,8 @@ console.log('\n--- TEST 3: alphaTab Initialization Config Verification ---');
     };
 
     const player = new OmniTuneScorePlayer({
-        container: { id: 'mock-container' },
+        container: { id: 'mock-container', parentElement: mockScrollContainer },
+        scrollElement: mockScrollContainer,
         alphaTab: fakeAlphaTab,
         soundFontUrl: '/custom/grand.sf2'
     });
@@ -131,6 +134,8 @@ console.log('\n--- TEST 3: alphaTab Initialization Config Verification ---');
     assert(capturedSettings.player.soundFont === '/custom/grand.sf2', 'Passes configurable SoundFont path');
     assert(capturedSettings.player.enableCursor === true, 'Enables player.enableCursor: true');
     assert(capturedSettings.player.enableSeekToClick === true, 'Enables player.enableSeekToClick: true');
+    assert(capturedSettings.player.scrollElement === mockScrollContainer, 'Scopes player.scrollElement to the internal score viewport container');
+    assert(capturedSettings.player.scrollMode === 1, 'Enables ScrollMode.Continuous inside score viewport');
     assert(player.api !== null, 'Player initializes api instance');
 }
 

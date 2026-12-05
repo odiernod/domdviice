@@ -945,9 +945,9 @@
   <script src="scripts/tone.js"></script>
   <script src="scripts/tuning_definitions.js"></script>
   <script src="scripts/tuning_engine.js"></script>
-  <script src="scripts/instrument_mapper.js?v=2"></script>
+  <script src="scripts/instrument_mapper.js?v=3"></script>
   <script src="scripts/songsterr_compiler.js?v=2"></script>
-  <script src="scripts/alphatab_player.js?v=2"></script>
+  <script src="scripts/alphatab_player.js?v=3"></script>
   <script src="scripts/tabstudio_visualizer.js?v=2"></script>
 
   <script>
@@ -1225,6 +1225,54 @@
           </label>
         </div>
       `).join('');
+    }
+
+    function scrollActiveBarIntoView(beat, smooth = true) {
+      const shell = document.getElementById('scoreViewportShell');
+      const api = STATE.player && STATE.player.api;
+      if (!shell || !api) return;
+
+      let barTop = null;
+      let barHeight = 0;
+
+      // Prefer exact bar bounds from alphaTab boundsLookup (works even while paused/stepping)
+      const lookup = api.boundsLookup;
+      const barIdx = (beat && typeof beat.barIndex === 'number') ? beat.barIndex : null;
+      if (lookup && barIdx !== null && Array.isArray(lookup.staffSystems)) {
+        for (const sys of lookup.staffSystems) {
+          if (!sys || !Array.isArray(sys.bars)) continue;
+          const match = sys.bars.find(b => b.index === barIdx);
+          if (match) {
+            const vb = match.visualBounds || match.realBounds;
+            if (vb) {
+              barTop = vb.y;
+              barHeight = vb.h;
+              break;
+            }
+          }
+        }
+      }
+
+      // Fallback: inspect rendered .at-cursor-bar position inside #alphaTabViewport
+      if (barTop === null) {
+        const cursorBar = document.querySelector('#alphaTabViewport .at-cursor-bar');
+        if (cursorBar) {
+          barTop = cursorBar.offsetTop;
+          barHeight = cursorBar.offsetHeight;
+        }
+      }
+
+      if (barTop === null) return;
+
+      const padding = 24;
+      const viewTop = shell.scrollTop;
+      const viewBottom = viewTop + shell.clientHeight;
+      const barBottom = barTop + barHeight;
+
+      if (barTop < viewTop + padding || barBottom > viewBottom - padding) {
+        const targetTop = Math.max(0, barTop - padding);
+        shell.scrollTo({ top: targetTop, behavior: smooth ? 'smooth' : 'auto' });
+      }
     }
 
     function updateBeatCounter(ev) {
@@ -1557,6 +1605,8 @@
         const alphaTabLib = await loadAlphaTabLib();
         const player = new OmniTuneScorePlayerModule.OmniTuneScorePlayer({
           container: document.getElementById('alphaTabViewport'),
+          scrollElement: document.getElementById('scoreViewportShell'),
+          scrollOffsetY: -24,
           alphaTab: alphaTabLib,
           soundFontUrl: document.getElementById('scoreSoundFontInput').value.trim(),
           onAuditionBeat: auditionBeat
@@ -1607,6 +1657,9 @@
           STATE.lastBeatEvent = ev;
           updateBeatCounter(ev);
           renderAllSlots();
+          if (ev && ev.beat) {
+            scrollActiveBarIntoView(ev.beat, ev.source !== 'playback');
+          }
         });
 
         player.on('playerStateChanged', ({ isPlaying }) => {

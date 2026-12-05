@@ -339,6 +339,8 @@
     class OmniTuneScorePlayer {
         constructor(options = {}) {
             this.container = options.container || null;
+            this.scrollElement = options.scrollElement || (this.container && this.container.parentElement) || this.container || null;
+            this.scrollOffsetY = typeof options.scrollOffsetY === 'number' ? options.scrollOffsetY : -24;
             this.alphaTabLib = options.alphaTab || (typeof alphaTab !== 'undefined' ? alphaTab : null);
             this.soundFontUrl = options.soundFontUrl || DEFAULT_SOUNDFONT_URL;
             this.fontDirectory = options.fontDirectory || DEFAULT_FONT_DIR;
@@ -395,6 +397,7 @@
             }
 
             const PlayerModeEnum = this.alphaTabLib.PlayerMode || { EnabledSynthesizer: 1 };
+            const ScrollModeEnum = this.alphaTabLib.ScrollMode || { Continuous: 1 };
             const settings = {
                 core: {
                     includeNoteBounds: true,
@@ -407,7 +410,11 @@
                     soundFont: this.soundFontUrl,
                     enableCursor: true,
                     enableUserInteraction: true,
-                    enableSeekToClick: true
+                    enableSeekToClick: true,
+                    scrollElement: this.scrollElement || this.container,
+                    scrollMode: ScrollModeEnum.Continuous !== undefined ? ScrollModeEnum.Continuous : 1,
+                    scrollOffsetY: this.scrollOffsetY,
+                    scrollSpeed: 300
                 }
             };
 
