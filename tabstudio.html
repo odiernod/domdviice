@@ -735,6 +735,341 @@
       background: var(--card-header);
       border-top: 1px solid var(--border-subtle);
     }
+
+    /* ==========================================================================
+       TUTORIAL MODE — BUTTON, SPOTLIGHT & FLOATING NON-MODAL PANEL
+       ========================================================================== */
+    button.btn-tutorial {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(37, 99, 235, 0.16));
+      border: 1.5px solid #f59e0b;
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    button.btn-tutorial:hover {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.30), rgba(37, 99, 235, 0.24));
+      border-color: var(--accent);
+    }
+
+    button.btn-tutorial.active {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+
+    .tutorial-spotlight {
+      position: relative;
+      outline: 2.5px solid #f59e0b !important;
+      outline-offset: 4px;
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.22), 0 8px 28px rgba(245, 158, 11, 0.18) !important;
+      border-radius: 10px;
+      scroll-margin-top: 90px;
+      scroll-margin-bottom: 240px;
+      transition: box-shadow 0.22s ease, outline-color 0.22s ease;
+      animation: tutorialSpotlightPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes tutorialSpotlightPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.20), 0 6px 24px rgba(245, 158, 11, 0.14);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.34), 0 10px 30px rgba(245, 158, 11, 0.24);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tutorial-spotlight { animation: none; }
+    }
+
+    dialog.tutorial-panel {
+      margin: 0;
+      padding: 0;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--card-bg);
+      color: var(--text-main);
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.30), 0 4px 14px rgba(15, 23, 42, 0.16);
+      position: fixed;
+      inset: auto 18px 18px auto;
+      width: min(440px, calc(100vw - 24px));
+      max-height: min(76vh, 660px);
+      overflow: hidden;
+      z-index: 9999;
+      flex-direction: column;
+    }
+
+    dialog.tutorial-panel:is(:popover-open, .\:popover-open, .tutorial-fallback-open) {
+      display: flex;
+    }
+
+    dialog.tutorial-panel.minimized {
+      width: auto;
+      min-width: 240px;
+      max-width: min(360px, calc(100vw - 24px));
+      max-height: none;
+    }
+
+    dialog.tutorial-panel.minimized .tutorial-tabs,
+    dialog.tutorial-panel.minimized .tutorial-body,
+    dialog.tutorial-panel.minimized .tutorial-footer {
+      display: none;
+    }
+
+    .tutorial-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--card-header);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    dialog.tutorial-panel.minimized .tutorial-header {
+      border-bottom: none;
+    }
+
+    .tutorial-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tutorial-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tutorial-badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #d97706;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      white-space: nowrap;
+    }
+
+    .tutorial-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    button.tutorial-icon-btn {
+      min-height: 28px;
+      min-width: 28px;
+      padding: 3px 7px;
+      font-size: 11.5px;
+    }
+
+    .tutorial-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    button.tutorial-tab-btn {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 8px;
+    }
+
+    button.tutorial-tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .tutorial-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1 1 auto;
+    }
+
+    .tutorial-progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .tutorial-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, var(--accent));
+      border-radius: 999px;
+      transition: width 0.22s ease;
+    }
+
+    .tutorial-step-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .tutorial-step-heading {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .tutorial-step-copy {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .tutorial-bullets {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .tutorial-bullets strong { color: var(--text-main); }
+
+    .tutorial-bullets code,
+    .tutorial-try-tip code,
+    .tutorial-step-copy code {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 4px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text-main);
+    }
+
+    .tutorial-try-tip {
+      font-size: 11.5px;
+      line-height: 1.45;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.36);
+      color: var(--text-main);
+    }
+
+    .tutorial-try-tip strong { color: #059669; }
+
+    .tutorial-status-toast {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(37, 99, 235, 0.12);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      color: var(--text-main);
+    }
+
+    .tutorial-setup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tutorial-setup-card {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tutorial-setup-card.active {
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .tutorial-setup-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .tutorial-setup-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .tutorial-setup-desc {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .tutorial-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tutorial-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .tutorial-coach-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .tutorial-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--card-header);
+      border-top: 1px solid var(--border-subtle);
+    }
   </style>
 </head>
 <body>
@@ -745,6 +1080,7 @@
         <span class="brand-subtitle">Interactive Tab Studio — Cross-Instrument Score Player</span>
       </div>
       <div class="header-right">
+        <button type="button" id="tutorialModeBtn" class="btn-tutorial" aria-controls="tutorialPanel" aria-expanded="false" title="Open interactive Settings Tour &amp; Practice Setups">🎓 Tutorial Mode</button>
         <button type="button" id="themeToggleBtn" class="btn-toggle" title="Toggle Light / Dark Theme">🌙 Dark Theme</button>
         <nav class="header-nav" aria-label="Primary">
           <a href="omnitune.html">Compare Instruments</a>
@@ -764,7 +1100,7 @@
             <h1 id="scoreDeckHeading" class="card-title">🎼 Master Score &amp; Transport</h1>
             <span id="scoreStatusBadge" class="status-pill loading" role="status" aria-live="polite">Initializing alphaTab…</span>
           </div>
-          <div class="toolbar-group">
+          <div id="scoreSourceGroup" class="toolbar-group">
             <label for="scoreDemoSelect" class="control-label">Score:</label>
             <select id="scoreDemoSelect">
               <optgroup label="Built-in Demos">
@@ -779,14 +1115,14 @@
           </div>
         </div>
 
-        <div class="mixer-bar">
+        <div id="scoreMixerBar" class="mixer-bar">
           <span class="control-label">Tracks:</span>
           <div id="scoreTrackMixer" class="track-mixer-list">
             <span style="font-size:12px;color:var(--text-muted);">Loading tracks…</span>
           </div>
         </div>
 
-        <details class="source-details">
+        <details id="scoreSourceDetails" class="source-details">
           <summary>Edit alphaTex / Paste Songsterr JSON &amp; SoundFont (.sf2)</summary>
           <div class="source-details-body">
             <div class="sf-row">
@@ -811,7 +1147,7 @@
         <div id="scoreResizeHandle" class="score-resize-handle" role="separator" aria-orientation="horizontal" aria-label="Drag to resize sheet music height" title="Drag up/down to resize sheet music (double-click to reset)"></div>
 
         <!-- TRANSPORT & LOOP BAR (Directly below sheet music, adjacent to instrument viewers) -->
-        <div class="transport-footer-bar">
+        <div id="scoreTransportBar" class="transport-footer-bar">
           <div class="toolbar-group">
             <button type="button" id="scorePlayPauseBtn" class="btn-primary" aria-pressed="false">▶ Play</button>
             <button type="button" id="scoreStopBtn">⏹ Stop</button>
@@ -847,7 +1183,7 @@
           <div class="card-title-row">
             <h2 id="projectionHeading" class="card-title">🎯 Live Cross-Instrument Projection</h2>
           </div>
-          <div class="toolbar-group">
+          <div id="projectionControlsBar" class="toolbar-group">
             <label for="rangeStrategySelect" class="control-label">Range:</label>
             <select id="rangeStrategySelect" title="Out-of-range pitch handling strategy">
               <option value="octave-fold" selected>Octave Fold</option>
@@ -941,14 +1277,34 @@
     </main>
   </div>
 
-  <script src="scripts/webaudio_tools.js"></script>
-  <script src="scripts/tone.js"></script>
+  <!-- INTERACTIVE NON-MODAL TUTORIAL PANEL -->
+  <dialog id="tutorialPanel" class="tutorial-panel" popover="manual" aria-labelledby="tutorialPanelTitle">
+    <div class="tutorial-header">
+      <div class="tutorial-title-wrap">
+        <h2 id="tutorialPanelTitle" class="tutorial-title">🎓 Interactive Tab Studio Guide</h2>
+        <span id="tutorialHeaderBadge" class="tutorial-badge">Tour 1/8</span>
+      </div>
+      <div class="tutorial-header-actions">
+        <button type="button" id="tutorialMinimizeBtn" class="tutorial-icon-btn" title="Minimize or expand tutorial panel" aria-label="Minimize tutorial panel">▾</button>
+        <button type="button" id="tutorialCloseBtn" class="tutorial-icon-btn" title="Close Tutorial Mode (Esc)" aria-label="Close Tutorial Mode">✕</button>
+      </div>
+    </div>
+
+    <div class="tutorial-tabs" role="tablist" aria-label="Tutorial Mode sections">
+      <button type="button" id="tutorialTabTour" class="tutorial-tab-btn active" role="tab" aria-selected="true" aria-controls="tutorialBody">🗺️ Settings Tour</button>
+      <button type="button" id="tutorialTabSetups" class="tutorial-tab-btn" role="tab" aria-selected="false" aria-controls="tutorialBody">🎯 Practice Setups</button>
+    </div>
+
+    <div id="tutorialBody" class="tutorial-body" role="tabpanel"></div>
+    <div id="tutorialFooter" class="tutorial-footer"></div>
+  </dialog>
+
   <script src="scripts/tuning_definitions.js"></script>
   <script src="scripts/tuning_engine.js"></script>
   <script src="scripts/instrument_mapper.js?v=3"></script>
   <script src="scripts/songsterr_compiler.js?v=2"></script>
-  <script src="scripts/alphatab_player.js?v=3"></script>
-  <script src="scripts/tabstudio_visualizer.js?v=2"></script>
+  <script src="scripts/alphatab_player.js?v=4"></script>
+  <script src="scripts/tabstudio_visualizer.js?v=3"></script>
 
   <script>
   (function() {
@@ -1031,21 +1387,33 @@
       el.className = `status-pill ${kind}`;
     }
 
+    let previewAudioCtx = null;
     function playMidis(midis) {
       if (!Array.isArray(midis) || midis.length === 0) return;
       try {
-        if (typeof initAudio === 'function') initAudio();
-        if (!window.audioContext) return;
-        if (window.audioContext.state !== 'running') window.audioContext.resume();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!previewAudioCtx) previewAudioCtx = new AudioCtx();
+        if (previewAudioCtx.state !== 'running') previewAudioCtx.resume();
 
-        const unique = Array.from(new Set(midis.filter(m => typeof m === 'number' && Number.isFinite(m))));
+        const unique = Array.from(new Set(midis.filter(m => typeof m === 'number' && Number.isFinite(m)))).slice(0, 8);
         if (unique.length === 0) return;
 
-        if (Array.isArray(window.voices) && window.voices.length > 0) {
-          const count = Math.min(unique.length, window.voices.length);
-          for (let i = 0; i < count; i++) {
-            window.voices[i].start(TuningEngine.midiToFrequency(unique[i]), count, true);
-          }
+        // Lightweight one-shot oscillators (zero idle oscillators running during alphaTab playback on mobile)
+        const now = previewAudioCtx.currentTime;
+        const peakGain = 0.42 / (unique.length + 1);
+        for (const midi of unique) {
+          const osc = previewAudioCtx.createOscillator();
+          const gain = previewAudioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(TuningEngine.midiToFrequency(midi), now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peakGain, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+          osc.connect(gain);
+          gain.connect(previewAudioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.58);
         }
       } catch (e) {
         console.warn('Web Audio preview error:', e);
@@ -1192,6 +1560,15 @@
         ${offsetPill}
         ${warnHtml}
       `;
+    }
+
+    let renderRafId = null;
+    function scheduleRenderAllSlots() {
+      if (renderRafId !== null) return;
+      renderRafId = requestAnimationFrame(() => {
+        renderRafId = null;
+        renderAllSlots();
+      });
     }
 
     function renderAllSlots() {
@@ -1656,7 +2033,7 @@
         player.on('beatChanged', ev => {
           STATE.lastBeatEvent = ev;
           updateBeatCounter(ev);
-          renderAllSlots();
+          scheduleRenderAllSlots();
           if (ev && ev.beat) {
             scrollActiveBarIntoView(ev.beat, ev.source !== 'playback');
           }
@@ -1781,8 +2158,11 @@
         });
 
         document.addEventListener('keydown', e => {
-          const tag = document.activeElement ? document.activeElement.tagName : '';
+          const active = document.activeElement;
+          const tag = active ? active.tagName : '';
           if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+          const tutPanel = document.getElementById('tutorialPanel');
+          if (tutPanel && active && tutPanel.contains(active)) return;
           if (e.key === 'ArrowRight') { e.preventDefault(); player.stepNote(1); }
           else if (e.key === 'ArrowLeft') { e.preventDefault(); player.stepNote(-1); }
         });
@@ -1794,7 +2174,576 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', bootstrap);
+    /* =========================================================================
+       INTERACTIVE TUTORIAL MODE (SETTINGS TOUR + ONE-CLICK PRACTICE SETUPS)
+       ========================================================================= */
+    function initTutorialMode() {
+      const tutorialBtn = document.getElementById('tutorialModeBtn');
+      const tutorialPanel = document.getElementById('tutorialPanel');
+      const tutorialHeaderBadge = document.getElementById('tutorialHeaderBadge');
+      const tutorialMinimizeBtn = document.getElementById('tutorialMinimizeBtn');
+      const tutorialCloseBtn = document.getElementById('tutorialCloseBtn');
+      const tutorialTabTour = document.getElementById('tutorialTabTour');
+      const tutorialTabSetups = document.getElementById('tutorialTabSetups');
+      const tutorialBody = document.getElementById('tutorialBody');
+      const tutorialFooter = document.getElementById('tutorialFooter');
+      if (!tutorialBtn || !tutorialPanel) return;
+
+      const TUT = {
+        isOpen: false,
+        isMinimized: false,
+        activeTab: 'tour', // 'tour' | 'setups'
+        stepIndex: 0,
+        activeSetupId: null,
+        snapshot: null,
+        statusMessage: '',
+        flashTimer: null
+      };
+
+      const TOUR_STEPS = [
+        {
+          title: 'Welcome to Interactive Tab Studio',
+          targets: [],
+          scroll: false,
+          copy: 'Interactive Tab Studio plays any Guitar Pro, MusicXML, alphaTex, or Songsterr JSON score through alphaTab’s SoundFont synthesizer while dynamically projecting every beat onto your chosen instruments in real time.',
+          bullets: [
+            '<strong>Decoupled Playback &amp; Projection:</strong> The backing band and master audio stay 100% unmodified while Target Instruments remap pitches, bends, octaves, and chords live.',
+            '<strong>1 or 2 Target Instruments:</strong> Watch Guitar (31 tunings), 61- or 88-Key Horizontal Piano, 20 Diatonic Harmonicas, Chromatic Harmonicas, or Ukulele/Bass light up together.',
+            '<strong>Non-Modal Guide:</strong> Every control stays live while this guide is open—try clicking around or jump to <em>Practice Setups</em> for 1-click demos.'
+          ],
+          tip: 'Click <strong>Next ▶</strong> to walk through every panel, or switch to <strong>🎯 Practice Setups</strong> to load ready-made cross-instrument studies.'
+        },
+        {
+          title: 'Loading Scores, Songsterr JSON & SoundFonts',
+          targets: ['scoreSourceGroup', 'scoreSourceDetails'],
+          scroll: true,
+          copy: 'Load built-in demos, open local tab files from your computer, or paste raw alphaTex and Songsterr JSON directly.',
+          bullets: [
+            '<strong>📂 Open File:</strong> Supports <code>.gp3</code>–<code>.gp8</code>, <code>.musicxml</code>/<code>.mxl</code>, <code>.atex</code>, and Songsterr <code>.json</code>. Opened files automatically appear under <em>Opened Files</em> in the Score dropdown.',
+            '<strong>Songsterr JSON Compiler:</strong> Automatically handles pickup bars (anacrusis), tempo maps, tuplets, ties, multi-voice bars, bends, and high-to-low tuning verification.',
+            '<strong>Custom SoundFont (.sf2):</strong> Expand the source panel to load a custom <code>.sf2</code> URL or local SoundFont file.'
+          ],
+          tip: 'Try switching the Score dropdown to <strong>Demo: Pickup Bar &amp; Triplets (Songsterr JSON)</strong> to see live compilation in action.'
+        },
+        {
+          title: 'Multi-Track Mixer & Active Projection Track',
+          targets: ['scoreMixerBar'],
+          scroll: true,
+          copy: 'Full-band scores stay locked to the same master tempo map while you choose exactly which instrument track projects onto your visualizers.',
+          bullets: [
+            '<strong>Select Track (●):</strong> Click any track button (e.g., <em>Lead Guitar</em> or <em>Blues Bass</em>) to render its notation and project its pitches onto Slots 1 &amp; 2.',
+            '<strong>Mute (M) / Solo (S) / Volume:</strong> Mute the lead guitar so you can play over the bass backing track, or solo one part to study a tricky passage.'
+          ],
+          tip: 'Click <strong>Blues Bass</strong> in the Tracks bar to watch the bassline project directly onto the Guitar and Piano visualizers.'
+        },
+        {
+          title: 'Resizable Sheet Music & Internal Auto-Scroll',
+          targets: ['scoreViewportShell', 'scoreResizeHandle'],
+          scroll: true,
+          copy: 'Keep both the notation and your target instruments comfortably visible on screen at the same time.',
+          bullets: [
+            '<strong>Drag-to-Resize Handle:</strong> Grab the horizontal pill bar directly below the sheet music and drag up or down (double-click to reset height).',
+            '<strong>Click-to-Seek:</strong> Click any note or beat directly on the rendered score to jump the cursor and highlight your instruments immediately.',
+            '<strong>Internal Auto-Scroll:</strong> During playback and note stepping, only the sheet music window scrolls to keep the active bar in view—never scrolling the outer page.'
+          ],
+          tip: 'Grab the resize bar just beneath the score and drag it down 60px to expand multi-line tabs.'
+        },
+        {
+          title: 'Transport, Note Stepping & Visual Bar Looping',
+          targets: ['scoreTransportBar', 'loopControlsBox'],
+          scroll: true,
+          copy: 'Controls sit right underneath the sheet music so your eyes stay close to both the tab and the instrument diagrams.',
+          bullets: [
+            '<strong>Note-by-Note Stepping (<code>←</code> / <code>→</code>):</strong> Step backward or forward one beat at a time (automatically pauses playback and auditions each beat via Web Audio).',
+            '<strong>Speed Control:</strong> Slow passages down to <code>0.5×</code> or <code>0.75×</code> while learning.',
+            '<strong>Visual Bar Looping:</strong> Enter start/end bars and click <strong>Set</strong> (or drag across bars on the score) to highlight the looped bars in amber with a <code>🔁 LOOP BARS</code> banner.'
+          ],
+          tip: 'Set <strong>Bars 2–3</strong> and click <strong>Set</strong> to see the amber loop banner lock directly onto measures 2 and 3!'
+        },
+        {
+          title: 'Range Strategy & Chord Reduction Controls',
+          targets: ['projectionControlsBar'],
+          scroll: true,
+          copy: 'Control how notes outside an instrument’s range and impossible multi-note chords get translated.',
+          bullets: [
+            '<strong>Octave Fold vs. Track Transpose (±12n):</strong> <em>Octave Fold</em> wraps individual out-of-range notes by octaves; <em>Track Transpose</em> shifts the entire track cleanly by the smallest needed octave offset to preserve melodic contour.',
+            '<strong>Clamp &amp; Warn:</strong> Keeps exact concert pitches without shifting and flags unplayable notes.',
+            '<strong>Chord Priority (Top vs. Root):</strong> When a 6-string chord can’t be played simultaneously (e.g., on diatonic harmonica), picks the highest lead note or lowest root note and displays the remaining tones as dashed purple <strong>Ghost</strong> markers.'
+          ],
+          tip: 'Try switching <strong>Range</strong> to <em>Track Transpose (±12n)</em> to compare how melodic contour stays intact on harmonica.'
+        },
+        {
+          title: 'Target Instruments, 61/88-Key Piano & Octave Override',
+          targets: ['slot1Card', 'slot2Card'],
+          scroll: true,
+          copy: 'Project the active track onto one or two instruments simultaneously—and click any key, fret, or hole to hear it.',
+          bullets: [
+            '<strong>61-Key &amp; 88-Key Horizontal Piano:</strong> Exact-MIDI key illumination preserves true left-to-right melodic contour and chord shapes (choose <code>88-Key Grand (A0–C8)</code> for full bass-to-treble range).',
+            '<strong>Expressive Harmonica Mapping:</strong> Supports all 20 10-hole diatonic tunings (Wilde, Wilde Minor, Dorian Shred, Paddy Wilde, Richter) with Half-Valving and a subtle preference for expressive Draw reeds when equidistant.',
+            '<strong>Per-Instrument Octave Override (<code>Oct: Auto / -2..+2</code>):</strong> Lock any instrument up or down by exact octaves whenever you want.'
+          ],
+          tip: 'Switch Slot 2’s Piano dropdown from <code>61-Key (C2–C7)</code> to <code>88-Key Grand (A0–C8)</code> or switch to a <strong>Wilde Tuned Harmonica</strong>!'
+        },
+        {
+          title: 'Reading Live Projection & Warning Badges',
+          targets: ['slot1Status', 'slot2Status'],
+          scroll: true,
+          copy: 'Each instrument’s live strip translates the current beat into physical coordinates plus clear adaptation badges.',
+          bullets: [
+            '<strong><code>↪ Bend Remapped</code>:</strong> Upward guitar bends (e.g. <code>G4 +2st → A4</code>) automatically resolve to a natural reed or downward draw/blow bend on diatonic harmonicas.',
+            '<strong><code>↕ Octave</code> &amp; <code>Track Offset</code>:</strong> Shows whenever a note or track was shifted into playable range.',
+            '<strong><code>◈ Chord Reduced</code> &amp; <code>Ghost</code>:</strong> Shows the primary active note alongside dimmed harmony markers for dropped chord tones.',
+            '<strong><code>• Artic. Omitted</code>:</strong> Flags effects (like continuous pitch bend or vibrato on piano) omitted visually while master audio still plays them.'
+          ],
+          tip: 'Ready to see these features live? Click <strong>🎯 Explore Practice Setups</strong> below!'
+        }
+      ];
+
+      const PRACTICE_SETUPS = [
+        {
+          id: 'blues-bend-harp',
+          icon: '🎷',
+          title: 'Blues Guitar → C Richter Harmonica (Bend Remapping)',
+          desc: 'Loads the Blues Riff & Bends demo on Standard Guitar + C Richter Harmonica and jumps to Beat 4 to showcase upward-to-downward bend remapping.',
+          chips: ['Standard Guitar', 'C Richter Harp', 'Beat 4 Bend'],
+          config: {
+            demo: 'bluesBendDemo',
+            trackIdx: 0,
+            targetBeat: 3, // Beat 4 (0-based index 3)
+            range: 'octave-fold',
+            chord: 'top-note',
+            showSecond: true,
+            slot1: { type: 'guitar', tuning: 'standard', valved: false, octaveOverride: 'auto' },
+            slot2: { type: 'diatonicrichter', tuning: 'c', valved: false, octaveOverride: 'auto' }
+          },
+          coach: 'Look at Beat 4: Guitar plays an upward whole-step bend (<code>↑+2 ~</code>), while C Richter Harmonica remaps the target pitch with a <strong>↪ Bend Remapped</strong> badge!'
+        },
+        {
+          id: 'chord-reduction-lab',
+          icon: '🎹',
+          title: 'Chord Reduction Lab: 88-Key Piano vs. Harmonica',
+          desc: 'Loads the 6-string E minor chord (Beat 9) on an 88-Key Grand Piano alongside C Richter Harmonica with Ghost harmony rings.',
+          chips: ['88-Key Grand', 'C Richter Harp', 'Ghost Rings'],
+          config: {
+            demo: 'wideRangeArpeggioDemo',
+            trackIdx: 0,
+            targetBeat: 8, // Beat 9 (6-string Em chord)
+            range: 'octave-fold',
+            chord: 'top-note',
+            showSecond: true,
+            slot1: { type: 'piano61', tuning: 'piano88', valved: false, octaveOverride: 'auto' },
+            slot2: { type: 'diatonicrichter', tuning: 'c', valved: false, octaveOverride: 'auto' }
+          },
+          coach: 'The 88-Key Grand lights all 6 exact keys (<code>E2..E4</code>) simultaneously while Harmonica highlights the primary note and shows the remaining harmony tones as dashed purple <strong>Ghost</strong> rings. Try toggling Top vs. Root below!'
+        },
+        {
+          id: 'wilde-track-transpose',
+          icon: '🎶',
+          title: 'Wilde Tuned Harmonica + 61-Key Piano (Track Transpose)',
+          desc: 'Projects the Blues Riff using minimal-octave Track Transpose (±12n) so melodic contour stays completely unbroken on Wilde Tuned Harmonica.',
+          chips: ['Wilde Tuned C', '61-Key Piano', 'Track Transpose'],
+          config: {
+            demo: 'bluesBendDemo',
+            trackIdx: 0,
+            targetBeat: 0,
+            range: 'global-transpose',
+            chord: 'top-note',
+            showSecond: true,
+            slot1: { type: 'diatonicwildetuned', tuning: 'c', valved: false, octaveOverride: 'auto' },
+            slot2: { type: 'piano61', tuning: 'piano61', valved: false, octaveOverride: 'auto' }
+          },
+          coach: 'Notice how <strong>Track Transpose (±12n)</strong> keeps the entire riff shifted by a clean 1-octave offset without folding individual notes out of contour!'
+        },
+        {
+          id: 'songsterr-alt-guitar',
+          icon: '🎸',
+          title: 'Songsterr JSON Compiler: Standard vs. All-Fourths Guitar',
+          desc: 'Compiles the multi-track Songsterr JSON pickup-bar & triplets fixture and translates fret positions side-by-side onto Standard and Perfect Fourths (EADGCF) guitars.',
+          chips: ['Songsterr JSON', 'Standard EADGBE', 'All-Fourths EADGCF'],
+          config: {
+            demo: 'songsterrPickupDemo',
+            trackIdx: 0,
+            targetBeat: 0,
+            range: 'octave-fold',
+            chord: 'top-note',
+            showSecond: true,
+            slot1: { type: 'guitar', tuning: 'standard', valved: false, octaveOverride: 'auto' },
+            slot2: { type: 'guitar', tuning: 'allfourth', valved: false, octaveOverride: 'auto' }
+          },
+          coach: 'Step through the 1/4 pickup bar and eighth-note triplets with <code>→</code> to watch identical concert pitches remap seamlessly between Standard and symmetric Perfect Fourths!'
+        },
+        {
+          id: 'bass-88-bebebe',
+          icon: '🔥',
+          title: 'Blues Bass on Symmetrical BEBEBE Guitar & 88-Key Grand',
+          desc: 'Isolates the Blues Bass track and maps low Octave-1 notes natively onto the B1–E4 Symmetrical Guitar and 88-Key Grand Piano with zero octave folding.',
+          chips: ['Blues Bass Track', 'BEBEBE Guitar', '88-Key Grand'],
+          config: {
+            demo: 'bluesBendDemo',
+            trackIdx: 1,
+            targetBeat: 0,
+            range: 'octave-fold',
+            chord: 'root-note',
+            showSecond: true,
+            slot1: { type: 'guitar', tuning: 'bebebe', valved: false, octaveOverride: 'auto' },
+            slot2: { type: 'piano61', tuning: 'piano88', valved: false, octaveOverride: 'auto' }
+          },
+          coach: 'Both BEBEBE Guitar (low <code>B1</code>) and 88-Key Grand Piano (<code>A0–C8</code>) render the low bass line in its true native octave!'
+        }
+      ];
+
+      function clearSpotlights() {
+        if (TUT.flashTimer) { clearTimeout(TUT.flashTimer); TUT.flashTimer = null; }
+        document.querySelectorAll('.tutorial-spotlight').forEach(el => el.classList.remove('tutorial-spotlight'));
+      }
+
+      function applySpotlights(ids, options = {}) {
+        clearSpotlights();
+        if (!Array.isArray(ids) || !ids.length) return;
+        let first = null;
+        ids.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.add('tutorial-spotlight');
+            if (!first) first = el;
+          }
+        });
+        if (first && options.scroll !== false) {
+          first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (options.flashMs) {
+          TUT.flashTimer = setTimeout(() => {
+            document.querySelectorAll('.tutorial-spotlight').forEach(el => el.classList.remove('tutorial-spotlight'));
+            TUT.flashTimer = null;
+          }, options.flashMs);
+        }
+      }
+
+      function captureSnapshot() {
+        return {
+          scoreVal: document.getElementById('scoreDemoSelect')?.value || 'bluesBendDemo',
+          trackIdx: STATE.player ? STATE.player.activeTrackIndex : 0,
+          range: STATE.outOfRangeStrategy,
+          chord: STATE.polyphonyPriority,
+          showSecond: STATE.showSecondInstrument,
+          slot1: {
+            type: STATE.slots[1].type,
+            tuning: STATE.slots[1].tuning,
+            valved: STATE.slots[1].valved,
+            octaveOverride: STATE.slots[1].octaveOverride
+          },
+          slot2: {
+            type: STATE.slots[2].type,
+            tuning: STATE.slots[2].tuning,
+            valved: STATE.slots[2].valved,
+            octaveOverride: STATE.slots[2].octaveOverride
+          }
+        };
+      }
+
+      function applySlotConfig(slotNum, cfg) {
+        if (!cfg) return;
+        const slot = STATE.slots[slotNum];
+        const instSel = document.getElementById(`slot${slotNum}Inst`);
+        const tunSel = document.getElementById(`slot${slotNum}Tuning`);
+        const octSel = document.getElementById(`slot${slotNum}Octave`);
+        const valvedCb = document.getElementById(`slot${slotNum}Valved`);
+
+        slot.type = cfg.type;
+        if (instSel) instSel.value = cfg.type;
+        if (tunSel) {
+          tunSel.innerHTML = getTuningMenuHtml(cfg.type);
+          tunSel.value = cfg.tuning;
+        }
+        slot.tuning = tunSel ? tunSel.value : cfg.tuning;
+        slot.valved = Boolean(cfg.valved);
+        if (valvedCb) valvedCb.checked = slot.valved;
+        slot.octaveOverride = cfg.octaveOverride || 'auto';
+        if (octSel) octSel.value = slot.octaveOverride;
+        refreshSlotProfile(slotNum);
+      }
+
+      function applyStudioConfig(cfg) {
+        if (!cfg) return;
+
+        if (cfg.range) {
+          STATE.outOfRangeStrategy = cfg.range;
+          const rSel = document.getElementById('rangeStrategySelect');
+          if (rSel) rSel.value = cfg.range;
+        }
+        if (cfg.chord) {
+          STATE.polyphonyPriority = cfg.chord;
+          const cSel = document.getElementById('chordPrioritySelect');
+          if (cSel) cSel.value = cfg.chord;
+        }
+        if (typeof cfg.showSecond === 'boolean') {
+          STATE.showSecondInstrument = cfg.showSecond;
+          const btn2 = document.getElementById('compareSecondBtn');
+          if (btn2) {
+            btn2.textContent = cfg.showSecond ? '2nd Instrument: ON' : '+ Compare 2nd Instrument';
+            btn2.setAttribute('aria-pressed', String(cfg.showSecond));
+            btn2.classList.toggle('active', cfg.showSecond);
+          }
+          const card2 = document.getElementById('slot2Card');
+          if (card2) card2.hidden = !cfg.showSecond;
+        }
+
+        applySlotConfig(1, cfg.slot1);
+        applySlotConfig(2, cfg.slot2);
+
+        const targetScore = cfg.demo || cfg.scoreVal;
+        if (targetScore && STATE.player) {
+          const scoreSel = document.getElementById('scoreDemoSelect');
+          if (scoreSel && Array.from(scoreSel.options).some(o => o.value === targetScore)) {
+            scoreSel.value = targetScore;
+          }
+          const unsub = STATE.player.on('scoreLoaded', () => {
+            unsub();
+            if (typeof cfg.trackIdx === 'number' && cfg.trackIdx > 0) {
+              STATE.player.selectRenderTrack(cfg.trackIdx);
+            }
+            if (typeof cfg.targetBeat === 'number' && cfg.targetBeat > 0 && STATE.player.flatBeats.length > cfg.targetBeat) {
+              STATE.player.currentBeatIndex = cfg.targetBeat - 1;
+              STATE.player.stepNote(1);
+            } else {
+              renderAllSlots();
+            }
+          });
+          loadSelectedScore(targetScore);
+        } else {
+          renderAllSlots();
+        }
+      }
+
+      function applyPracticeSetup(setupId) {
+        const setup = PRACTICE_SETUPS.find(s => s.id === setupId);
+        if (!setup) return;
+        if (!TUT.snapshot) TUT.snapshot = captureSnapshot();
+
+        applyStudioConfig(setup.config);
+        TUT.activeSetupId = setup.id;
+        TUT.statusMessage = `Loaded "${setup.title}".`;
+        renderTutorial();
+        applySpotlights(['slot1Card', 'slot2Card'], { flashMs: 1800, scroll: true });
+      }
+
+      function restoreSnapshot() {
+        if (!TUT.snapshot) return;
+        applyStudioConfig(TUT.snapshot);
+        TUT.snapshot = null;
+        TUT.activeSetupId = null;
+        TUT.statusMessage = 'Restored your previous Tab Studio setup.';
+        clearSpotlights();
+        renderTutorial();
+      }
+
+      function applyTourSpotlight() {
+        if (!TUT.isOpen || TUT.activeTab !== 'tour') {
+          clearSpotlights();
+          return;
+        }
+        const step = TOUR_STEPS[TUT.stepIndex];
+        if (step) applySpotlights(step.targets, { scroll: step.scroll !== false });
+      }
+
+      function renderTutorial() {
+        const isTour = TUT.activeTab === 'tour';
+        tutorialTabTour.classList.toggle('active', isTour);
+        tutorialTabTour.setAttribute('aria-selected', String(isTour));
+        tutorialTabSetups.classList.toggle('active', !isTour);
+        tutorialTabSetups.setAttribute('aria-selected', String(!isTour));
+
+        tutorialPanel.classList.toggle('minimized', TUT.isMinimized);
+        tutorialMinimizeBtn.textContent = TUT.isMinimized ? '▴' : '▾';
+        tutorialMinimizeBtn.setAttribute('aria-label', TUT.isMinimized ? 'Expand tutorial panel' : 'Minimize tutorial panel');
+
+        if (isTour) {
+          const total = TOUR_STEPS.length;
+          const step = TOUR_STEPS[TUT.stepIndex];
+          const pct = Math.round(((TUT.stepIndex + 1) / total) * 100);
+          tutorialHeaderBadge.textContent = `Tour ${TUT.stepIndex + 1}/${total}`;
+
+          tutorialBody.innerHTML = `
+            <div class="tutorial-step-meta">
+              <span>Step ${TUT.stepIndex + 1} of ${total}</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="tutorial-progress-track" aria-hidden="true">
+              <div class="tutorial-progress-fill" style="width:${pct}%;"></div>
+            </div>
+            <h3 class="tutorial-step-heading">${step.title}</h3>
+            <p class="tutorial-step-copy">${step.copy}</p>
+            <ul class="tutorial-bullets">
+              ${step.bullets.map(b => `<li>${b}</li>`).join('')}
+            </ul>
+            <div class="tutorial-try-tip"><strong>Try it:</strong> ${step.tip}</div>
+          `;
+
+          const isFirst = TUT.stepIndex === 0;
+          const isLast = TUT.stepIndex === total - 1;
+          tutorialFooter.innerHTML = `
+            <button type="button" id="tutPrevBtn" ${isFirst ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>◀ Back</button>
+            ${isLast
+              ? `<button type="button" id="tutToSetupsBtn" class="btn-primary">🎯 Explore Practice Setups ▶</button>`
+              : `<div style="display:flex;gap:6px;">
+                   <button type="button" id="tutJumpSetupsBtn">🎯 Setups</button>
+                   <button type="button" id="tutNextBtn" class="btn-primary">Next ▶</button>
+                 </div>`
+            }
+          `;
+
+          document.getElementById('tutPrevBtn')?.addEventListener('click', () => {
+            if (TUT.stepIndex > 0) { TUT.stepIndex--; renderTutorial(); applyTourSpotlight(); }
+          });
+          document.getElementById('tutNextBtn')?.addEventListener('click', () => {
+            if (TUT.stepIndex < total - 1) { TUT.stepIndex++; renderTutorial(); applyTourSpotlight(); }
+          });
+          const goSetups = () => {
+            TUT.activeTab = 'setups';
+            clearSpotlights();
+            renderTutorial();
+            tutorialTabSetups.focus();
+          };
+          document.getElementById('tutJumpSetupsBtn')?.addEventListener('click', goSetups);
+          document.getElementById('tutToSetupsBtn')?.addEventListener('click', goSetups);
+        } else {
+          const activeSetup = PRACTICE_SETUPS.find(s => s.id === TUT.activeSetupId);
+          tutorialHeaderBadge.textContent = activeSetup ? 'Setup Active' : `${PRACTICE_SETUPS.length} Setups`;
+
+          let html = '';
+          if (TUT.statusMessage) {
+            html += `<div class="tutorial-status-toast" role="status">${escapeHtml(TUT.statusMessage)}</div>`;
+          } else {
+            html += `<p class="tutorial-step-copy" style="font-size:12px;color:var(--text-muted);">Pick a 1-click practice setup below to experience bend remapping, chord reduction, 88-key piano projection, or Songsterr JSON compilation. Restore your previous setup anytime.</p>`;
+          }
+
+          html += '<div class="tutorial-setup-list">';
+          PRACTICE_SETUPS.forEach(s => {
+            const isAct = TUT.activeSetupId === s.id;
+            const coachHtml = isAct ? `
+              <div style="margin-top:4px;padding-top:6px;border-top:1px dashed var(--border);">
+                <p class="tutorial-step-copy" style="font-size:11.5px;">${s.coach}</p>
+                <div class="tutorial-coach-actions">
+                  <button type="button" id="tutQuickStepBtn" class="btn-primary">⏭ Step Next (→)</button>
+                  <button type="button" id="tutQuickPriorityBtn" class="btn-toggle">Chord: ${STATE.polyphonyPriority === 'top-note' ? 'Top' : 'Root'}</button>
+                  <button type="button" id="tutQuickLoopBtn" class="btn-toggle">🔁 Loop Bar 1–2</button>
+                </div>
+              </div>
+            ` : '';
+
+            html += `
+              <div class="tutorial-setup-card ${isAct ? 'active' : ''}">
+                <div class="tutorial-setup-top">
+                  <h3 class="tutorial-setup-title">${s.icon} ${s.title}</h3>
+                  <button type="button" class="${isAct ? '' : 'btn-primary'} tut-apply-btn" data-setup-id="${s.id}">
+                    ${isAct ? '↻ Reload' : 'Apply'}
+                  </button>
+                </div>
+                <p class="tutorial-setup-desc">${s.desc}</p>
+                <div class="tutorial-chip-row">${s.chips.map(c => `<span class="tutorial-chip">${c}</span>`).join('')}</div>
+                ${coachHtml}
+              </div>
+            `;
+          });
+          html += '</div>';
+          tutorialBody.innerHTML = html;
+
+          tutorialFooter.innerHTML = `
+            <button type="button" id="tutBackTourBtn">🗺️ Settings Tour</button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${TUT.snapshot ? `<button type="button" id="tutRestoreBtn">↩ Restore</button>` : ''}
+              <button type="button" id="tutDoneBtn" class="btn-primary">Done</button>
+            </div>
+          `;
+
+          tutorialBody.querySelectorAll('.tut-apply-btn').forEach(btn => {
+            btn.addEventListener('click', () => applyPracticeSetup(btn.dataset.setupId));
+          });
+          document.getElementById('tutQuickStepBtn')?.addEventListener('click', () => {
+            if (STATE.player) STATE.player.stepNote(1);
+          });
+          document.getElementById('tutQuickPriorityBtn')?.addEventListener('click', () => {
+            const next = STATE.polyphonyPriority === 'top-note' ? 'root-note' : 'top-note';
+            const sel = document.getElementById('chordPrioritySelect');
+            if (sel) { sel.value = next; sel.dispatchEvent(new Event('change')); }
+            renderTutorial();
+          });
+          document.getElementById('tutQuickLoopBtn')?.addEventListener('click', () => {
+            if (STATE.player) {
+              STATE.isLooping = true;
+              const info = STATE.player.setLoopRangeByBars(1, 2);
+              updateLoopUi(info);
+            }
+          });
+          document.getElementById('tutRestoreBtn')?.addEventListener('click', restoreSnapshot);
+          document.getElementById('tutBackTourBtn')?.addEventListener('click', () => {
+            TUT.activeTab = 'tour';
+            renderTutorial();
+            applyTourSpotlight();
+            tutorialTabTour.focus();
+          });
+          document.getElementById('tutDoneBtn')?.addEventListener('click', closeTutorial);
+        }
+      }
+
+      function openTutorial(tab) {
+        if (tab) TUT.activeTab = tab;
+        TUT.isOpen = true;
+        TUT.isMinimized = false;
+        if (typeof tutorialPanel.showPopover === 'function') {
+          try { if (!tutorialPanel.matches(':popover-open')) tutorialPanel.showPopover(); }
+          catch (_) { tutorialPanel.classList.add('tutorial-fallback-open'); }
+        } else {
+          tutorialPanel.classList.add('tutorial-fallback-open');
+        }
+        tutorialBtn.classList.add('active');
+        tutorialBtn.setAttribute('aria-expanded', 'true');
+        renderTutorial();
+        if (TUT.activeTab === 'tour') applyTourSpotlight();
+        (TUT.activeTab === 'tour' ? tutorialTabTour : tutorialTabSetups).focus();
+      }
+
+      function closeTutorial() {
+        if (!TUT.isOpen) return;
+        TUT.isOpen = false;
+        TUT.isMinimized = false;
+        clearSpotlights();
+        if (typeof tutorialPanel.hidePopover === 'function') {
+          try { if (tutorialPanel.matches(':popover-open')) tutorialPanel.hidePopover(); }
+          catch (_) { tutorialPanel.classList.remove('tutorial-fallback-open'); }
+        }
+        tutorialPanel.classList.remove('tutorial-fallback-open');
+        tutorialBtn.classList.remove('active');
+        tutorialBtn.setAttribute('aria-expanded', 'false');
+        tutorialBtn.focus();
+      }
+
+      tutorialBtn.addEventListener('click', () => (TUT.isOpen ? closeTutorial() : openTutorial()));
+      tutorialCloseBtn.addEventListener('click', closeTutorial);
+      tutorialMinimizeBtn.addEventListener('click', () => { TUT.isMinimized = !TUT.isMinimized; renderTutorial(); });
+      tutorialTabTour.addEventListener('click', () => { TUT.activeTab = 'tour'; renderTutorial(); applyTourSpotlight(); });
+      tutorialTabSetups.addEventListener('click', () => { TUT.activeTab = 'setups'; clearSpotlights(); renderTutorial(); });
+
+      document.addEventListener('keydown', e => {
+        if (!TUT.isOpen) return;
+        if (e.key === 'Escape') { e.preventDefault(); closeTutorial(); return; }
+        const active = document.activeElement;
+        const tag = active ? active.tagName : '';
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+        if (TUT.activeTab === 'tour' && tutorialPanel.contains(active)) {
+          if (e.key === 'ArrowRight' && TUT.stepIndex < TOUR_STEPS.length - 1) {
+            e.preventDefault(); TUT.stepIndex++; renderTutorial(); applyTourSpotlight();
+          } else if (e.key === 'ArrowLeft' && TUT.stepIndex > 0) {
+            e.preventDefault(); TUT.stepIndex--; renderTutorial(); applyTourSpotlight();
+          }
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      bootstrap();
+      initTutorialMode();
+    });
   })();
   </script>
 </body>

@@ -923,7 +923,8 @@
         const minWidth = isPiano88 ? 1280 : 640;
         const cssW = Math.max(minWidth, parentW);
         const cssH = desiredHeight;
-        const dpr = window.devicePixelRatio || 1;
+        // Cap canvas DPR at 2x so high-DPI mobile screens (3x-4x Android) stay responsive during fast 16th/32nd-note playback
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
         canvas.style.width = cssW + 'px';
         canvas.style.height = cssH + 'px';

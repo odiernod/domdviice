@@ -398,6 +398,7 @@
 
             const PlayerModeEnum = this.alphaTabLib.PlayerMode || { EnabledSynthesizer: 1 };
             const ScrollModeEnum = this.alphaTabLib.ScrollMode || { Continuous: 1 };
+            const isMobileUa = (typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
             const settings = {
                 core: {
                     includeNoteBounds: true,
@@ -411,6 +412,7 @@
                     enableCursor: true,
                     enableUserInteraction: true,
                     enableSeekToClick: true,
+                    bufferTimeInMilliseconds: isMobileUa ? 800 : 500,
                     scrollElement: this.scrollElement || this.container,
                     scrollMode: ScrollModeEnum.Continuous !== undefined ? ScrollModeEnum.Continuous : 1,
                     scrollOffsetY: this.scrollOffsetY,
@@ -455,7 +457,14 @@
             if (this.api.playerReady && typeof this.api.playerReady.on === 'function') {
                 this.api.playerReady.on(() => {
                     this.playerReady = true;
+                    this._syncAllTrackStatesToApi();
                     this._emit('playerReady');
+                });
+            }
+
+            if (this.api.midiLoaded && typeof this.api.midiLoaded.on === 'function') {
+                this.api.midiLoaded.on(() => {
+                    this._syncAllTrackStatesToApi();
                 });
             }
 
@@ -505,6 +514,23 @@
                     this._emit('error', err);
                 });
             }
+        }
+
+        _syncAllTrackStatesToApi() {
+            if (!this.api || !this.score || !Array.isArray(this.score.tracks)) return;
+            this.score.tracks.forEach((track, idx) => {
+                const st = this.trackStates.get(idx);
+                if (!st) return;
+                if (typeof this.api.changeTrackVolume === 'function') {
+                    this.api.changeTrackVolume([track], st.volume);
+                }
+                if (typeof this.api.changeTrackMute === 'function') {
+                    this.api.changeTrackMute([track], st.mute);
+                }
+                if (typeof this.api.changeTrackSolo === 'function') {
+                    this.api.changeTrackSolo([track], st.solo);
+                }
+            });
         }
 
         _rebuildFlatBeats() {
